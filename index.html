@@ -1,0 +1,3452 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Game.lk — Sri Lanka Gaming Account Marketplace</title>
+
+  <!-- Open Graph / Social Link Preview Meta Tags -->
+  <meta name="description" content="Buy and sell Free Fire, Mobile Legends, Blood Strike, and PUBG gaming accounts safely in Sri Lanka via Game.lk In-App Chat." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Game.lk" />
+  <meta property="og:title" content="Game.lk — Sri Lanka Gaming Account Marketplace" />
+  <meta property="og:description" content="Clean, fast, in-app chat marketplace for Free Fire, Mobile Legends, Blood Strike, and PUBG accounts in Sri Lanka." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Game.lk — Sri Lanka Gaming Account Marketplace" />
+  <meta name="twitter:description" content="Buy and sell gaming accounts in Sri Lanka with verified sellers, star ratings, and secure in-app chat." />
+
+  <!-- Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK (App, Auth, Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      width: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Word wrapping for all user-generated text */
+    .break-anywhere {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Windows/Chrome <select> & <option> Contrast Fix */
+    select, select option {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .dark select, .dark select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* iOS 27 Liquid Glass Surfaces */
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass-surface {
+      background: rgba(12, 17, 29, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+    }
+    .dark .glass-card {
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bg-ambient {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(14, 165, 233, 0.09), transparent 34%),
+        radial-gradient(circle at 50% 94%, rgba(99, 102, 241, 0.08), transparent 40%);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Full-Height Main Workspace & Sticky Bottom Footer */
+    main.app-main {
+      flex: 1 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 24px;
+    }
+
+    footer.app-footer {
+      flex-shrink: 0;
+      margin-top: auto;
+      width: 100%;
+      text-align: center;
+      padding: 24px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Always-Visible Floating Bottom Navigation Pill Dock (Direct Child of <body>) */
+    .bottom-nav {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      z-index: 900;
+      border-radius: 999px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+    .dark .bottom-nav {
+      background: rgba(13, 19, 34, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 38px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+    /* Hide bottom nav & footer on mobile when inside an active chat thread */
+    @media (max-width: 768px) {
+      body.in-active-chat .bottom-nav,
+      body.in-active-chat footer.app-footer,
+      body.in-active-chat #pwaInstallFloat {
+        display: none !important;
+      }
+      body.in-active-chat main.app-main {
+        padding-bottom: 12px;
+      }
+    }
+
+    /* Relocated Floating PWA Install Card (Bottom-Center on Mobile, Bottom-Right on Desktop) */
+    #pwaInstallFloat {
+      position: fixed;
+      top: 76px;
+      right: 14px;
+      z-index: 1250;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px 8px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transform: translateX(120%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    #pwaInstallFloat.show {
+      display: flex;
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #pwaInstallFloat.fade-out {
+      transform: translateX(24px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Hide any dynamically injected Netlify badges or preview drawers */
+    iframe[src*="netlify"],
+    [id*="netlify-"],
+    [class*="netlify-"],
+    a[href*="netlify.com"][target="_blank"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Consistent Responsive Card Grid */
+    .listing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 639px) {
+      .listing-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+    }
+
+    .listing-thumb {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Chat Workspace Viewport Stability */
+    .chat-workspace-box {
+      height: calc(100dvh - 180px);
+      min-height: 460px;
+    }
+    @media (max-width: 768px) {
+      body.in-active-chat .chat-workspace-box {
+        height: calc(100dvh - 84px);
+        min-height: 360px;
+      }
+    }
+
+    /* Scrollable Modals with Sticky Header/Footer */
+    .modal-shell {
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-body-scroll {
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translate(-50%, -16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .animate-fade { animation: fadeSlide 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slide-down { animation: slideDown 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Fullscreen Pinch/Zoom Gallery Stage */
+    #zoomStage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #zoomImg {
+      will-change: transform;
+      transform-origin: center center;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#060913] dark:text-slate-100 bg-ambient min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- ==================== Z-1500: FULL-SCREEN MAINTENANCE MODE OVERLAY ==================== -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[1500] bg-slate-50/96 dark:bg-[#060913]/96 backdrop-blur-2xl flex items-center justify-center p-6">
+    <div class="w-full max-w-md glass-surface rounded-3xl p-7 text-center space-y-4 shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+        </svg>
+      </div>
+      <h2 class="font-display font-extrabold text-xl">Game.lk Maintenance</h2>
+      <p id="maintenanceMessageText" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-anywhere">
+        Game.lk is undergoing scheduled maintenance. Please check back shortly.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== Z-1400: CENTERED ANTI-SPAM ALERT CARD ==================== -->
+  <div id="centerToastMount" class="fixed top-5 left-1/2 -translate-x-1/2 z-[1400] pointer-events-none w-[92vw] max-w-md flex justify-center"></div>
+
+  <!-- ==================== Z-1300: SLIDE-DOWN MESSAGE NOTIFICATION BANNER ==================== -->
+  <div id="msgNotifMount" class="fixed top-4 left-1/2 -translate-x-1/2 z-[1300] w-[94vw] max-w-md pointer-events-none"></div>
+
+  <!-- ==================== Z-800: STICKY MINIMAL GLASS HEADER ==================== -->
+  <header class="sticky top-0 z-[800] glass-surface border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Top-Left Circular GLK Monogram Logo + Brand -->
+      <button onclick="switchTab(state.mode === 'seller' ? 'dashboard' : 'market')" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
+        <svg class="w-10 h-10 shrink-0 drop-shadow-sm" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Game.lk GLK Logo">
+          <defs>
+            <linearGradient id="glkLogoGrad" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="55%" stop-color="#4f46e5"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+          <circle cx="28" cy="28" r="26" fill="url(#glkLogoGrad)"/>
+          <circle cx="28" cy="28" r="23" fill="#090e1c" fill-opacity="0.72" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+          <text x="28" y="33" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="14" letter-spacing="0.6">GLK</text>
+        </svg>
+        <div>
+          <div class="font-display font-extrabold text-base sm:text-lg leading-none tracking-tight">Game<span class="text-brand-500">.lk</span></div>
+          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Gaming Account Market</div>
+        </div>
+      </button>
+
+      <!-- Top-Right Controls: 2-Icon Buyer/Seller Switcher + Theme Toggle + Auth -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 2-Icon Buyer / Seller Mode Switcher -->
+        <div class="flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" role="group" aria-label="Switch Buyer or Seller Mode">
+          <button id="headerModeBuyer" onclick="setAppMode('buyer')" title="Buyer Mode" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="hidden sm:inline">Buy</span>
+          </button>
+          <button id="headerModeSeller" onclick="setAppMode('seller')" title="Seller Mode" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            <span class="hidden sm:inline">Sell</span>
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-brand-500 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07 6.07l-.7-.7M6.29 6.29l-.7-.7m12.72 0l-.7.7M6.29 17.71l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Auth Button / Avatar -->
+        <div id="headerAuthArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GLOBAL ADMIN ANNOUNCEMENT BANNER (BELOW HEADER) ==================== -->
+  <div id="announcementBanner" class="hidden w-full border-b border-brand-500/20 bg-brand-600/12 dark:bg-brand-500/15 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold">
+      <div class="flex items-center gap-2 min-w-0">
+        <svg class="w-4 h-4 shrink-0 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+        </svg>
+        <span id="announcementBannerText" class="break-anywhere"></span>
+      </div>
+      <button onclick="document.getElementById('announcementBanner').classList.add('hidden')" aria-label="Dismiss announcement" class="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="app-main max-w-7xl mx-auto px-3 sm:px-6 pt-5">
+
+    <!-- ==================== TAB 1: MARKET (BUYER MODE) ==================== -->
+    <section id="tab-market" class="space-y-5 animate-fade">
+      <!-- Banned User Notice -->
+      <div id="bannedNoticeMarket" class="hidden p-4 rounded-2xl bg-red-500/12 border border-red-500/30 text-xs sm:text-sm text-red-600 dark:text-red-400 font-semibold break-anywhere"></div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass-card rounded-2xl p-4 space-y-3.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            <input id="marketSearchInput" type="text" oninput="onMarketSearch(this.value)" placeholder="Search accounts, skins, bind type, or seller..." class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+            <button id="clearMarketSearchBtn" onclick="onMarketSearch('')" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Clear search">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <select id="marketSortSelect" onchange="state.filters.sort = this.value; renderMarket();" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500">
+            <option value="newest">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="top_rated">Top Rated Sellers</option>
+          </select>
+        </div>
+
+        <!-- Game Filter Pills -->
+        <div id="marketGamePills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+        <!-- Price Range & Seller Star Rating Filter -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <input id="filterMinPrice" type="number" min="0" step="100" oninput="state.filters.minPrice = this.value; renderMarket();" placeholder="Min LKR" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          <input id="filterMaxPrice" type="number" min="0" step="100" oninput="state.filters.maxPrice = this.value; renderMarket();" placeholder="Max LKR" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          <select id="filterMinStars" onchange="state.filters.minStars = Number(this.value); renderMarket();" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500">
+            <option value="0">All Ratings</option>
+            <option value="5">5 Stars Only</option>
+            <option value="4">4+ Stars</option>
+            <option value="3">3+ Stars</option>
+          </select>
+          <button onclick="resetMarketFilters()" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Recently Viewed Accounts Strip -->
+      <div id="recentlyViewedSection" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Recently Viewed</h2>
+          <button onclick="clearRecentlyViewed()" class="text-[11px] font-semibold text-slate-400 hover:text-brand-500">Clear</button>
+        </div>
+        <div id="recentlyViewedStrip" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-sm sm:text-base">Available Accounts</h2>
+        <span id="marketCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Loading...</span>
+      </div>
+      <div id="marketGrid" class="listing-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: WATCHLIST (SAVED ACCOUNTS) ==================== -->
+    <section id="tab-saved" class="hidden space-y-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-lg">Saved Watchlist</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Get notified automatically when a seller lowers the price.</p>
+        </div>
+        <span id="savedCountLabel" class="text-xs font-bold text-brand-500">0 saved</span>
+      </div>
+      <div id="savedGrid" class="listing-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: POST AD (SELLER MODE) ==================== -->
+    <section id="tab-post" class="hidden max-w-2xl mx-auto space-y-4 animate-fade">
+      <!-- Strict Google Sign-In Gate -->
+      <div id="postSignInGate" class="hidden glass-card rounded-3xl p-8 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-600/15 text-brand-500 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h2 class="font-display font-extrabold text-lg">Sign in with Google to Post an Account</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+          To keep Game.lk safe and spam-free, all sellers must verify with a Google account before listing.
+        </p>
+        <button onclick="signInWithGoogle()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg transition-colors">
+          Sign in with Google
+        </button>
+      </div>
+
+      <!-- Simplified Essential Post Ad Form -->
+      <form id="postAdForm" onsubmit="handlePostAd(event)" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="font-display font-extrabold text-lg">List Gaming Account</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">No phone numbers, WhatsApp, or external links. All deals stay in Game.lk chat.</p>
+        </div>
+
+        <!-- Game Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Game *</label>
+          <div id="postGameSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Account Title -->
+        <div>
+          <label for="adTitle" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Account Title *</label>
+          <input id="adTitle" type="text" required maxlength="100" placeholder="e.g. Max EVO Free Fire Account with Rare Bundles" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <!-- Price & Login Bind -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="adPrice" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Price (LKR) *</label>
+            <input id="adPrice" type="number" required min="100" step="50" placeholder="e.g. 6500" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label for="adLogin" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Login Bind / Account Type *</label>
+            <select id="adLogin" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500">
+              <option value="Google / Gmail">Google / Gmail</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Moonton">Moonton</option>
+              <option value="VK">VK</option>
+              <option value="Apple ID">Apple ID</option>
+              <option value="Guest / Unlinked">Guest / Unlinked</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Account Details -->
+        <div>
+          <label for="adDescription" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Account Details *</label>
+          <textarea id="adDescription" required rows="5" maxlength="2000" placeholder="Describe rare skins, bundles, guns, diamonds/UC, and account highlights. Do not include phone numbers or social links." class="w-full px-3.5 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Photos Upload (Max 20 Auto-Compressed, Zero Videos) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Account Screenshots (Max 20 Photos)</label>
+            <span id="postPhotoCount" class="text-xs font-bold text-brand-500">0 / 20</span>
+          </div>
+          <label class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 cursor-pointer bg-slate-100/60 dark:bg-slate-900/50 transition-colors">
+            <svg class="w-7 h-7 text-brand-500 mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-xs font-bold">Tap to select JPG / PNG / WebP photos</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">Auto-compressed for fast loading. Videos are not allowed.</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handlePostPhotoSelect(event)" class="hidden" />
+          </label>
+          <div id="postPhotoPreviewGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+        </div>
+
+        <button id="postAdSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg transition-colors">
+          Publish Account Listing
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 4: SELLER DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="hidden space-y-5 animate-fade">
+      <div id="dashboardSignInGate" class="hidden glass-card rounded-3xl p-8 text-center space-y-4">
+        <h2 class="font-display font-extrabold text-lg">Seller Dashboard</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sign in with Google to manage your listings, sold proofs, and shareable shop link.</p>
+        <button onclick="signInWithGoogle()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Sign in with Google</button>
+      </div>
+
+      <div id="dashboardContent" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-extrabold text-lg">Seller Dashboard</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ads inactive for 30+ days are auto-paused and can be renewed in 1 tap.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="shareSellerProfile(state.user && state.user.uid)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500/12 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              Share My Profile
+            </button>
+            <button onclick="switchTab('post')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Post New Ad</button>
+          </div>
+        </div>
+
+        <!-- Dashboard Status Tabs -->
+        <div id="dashboardFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+        <!-- My Listings Grid -->
+        <div id="dashboardAdsGrid" class="listing-grid"></div>
+
+        <!-- Sold Proofs Manager -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-base">Sold Account Proofs</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Upload completed deal screenshots to build buyer trust on your Seller Profile.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
+              <span>Upload Sold Proof</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleUploadSoldProof(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="dashboardProofsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: IN-APP CHATS ==================== -->
+    <section id="tab-chats" class="hidden animate-fade">
+      <div id="chatsSignInGate" class="hidden glass-card rounded-3xl p-8 text-center space-y-4 max-w-md mx-auto">
+        <h2 class="font-display font-extrabold text-lg">In-App Chats</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sign in with Google to chat with buyers and sellers inside Game.lk.</p>
+        <button onclick="signInWithGoogle()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Sign in with Google</button>
+      </div>
+
+      <div id="chatsWorkspace" class="hidden glass-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 chat-workspace-box">
+        <!-- Left: Conversation List + Chat Search -->
+        <div id="chatListPane" class="md:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full overflow-hidden">
+          <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base">Messages</h2>
+              <span id="chatsTotalLabel" class="text-[11px] font-semibold text-slate-400">0 chats</span>
+            </div>
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+              <input id="chatSearchInput" type="text" oninput="onChatSearch(this.value)" placeholder="Search chats by user, ad, or message..." class="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+              <button id="clearChatSearchBtn" onclick="onChatSearch('')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-200" aria-label="Clear chat search">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="chatListRows" class="flex-1 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800/70"></div>
+        </div>
+
+        <!-- Right: Active Conversation Pane -->
+        <div id="chatThreadPane" class="hidden md:flex md:col-span-8 flex-col h-full overflow-hidden bg-slate-50/70 dark:bg-[#080d1a]">
+          <div id="chatEmptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400">
+            <svg class="w-12 h-12 mb-3 opacity-50" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <div class="font-display font-bold text-sm text-slate-600 dark:text-slate-300">Select a conversation</div>
+            <p class="text-xs mt-1">All communication stays inside Game.lk for your safety.</p>
+          </div>
+
+          <div id="chatActiveWrap" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+            <!-- Chat Header (Pinned) -->
+            <div id="chatActiveHeader" class="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-between gap-2 shrink-0"></div>
+
+            <!-- Deal / Purchase Action Strip -->
+            <div id="chatDealStrip" class="hidden px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 bg-brand-500/8 flex items-center justify-between gap-2 text-xs shrink-0"></div>
+
+            <!-- Messages Scroll Area -->
+            <div id="chatMessagesArea" class="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"></div>
+
+            <!-- Typing Indicator -->
+            <div id="chatTypingIndicator" class="hidden px-4 py-1 text-[11px] font-semibold text-brand-500 shrink-0">Typing...</div>
+
+            <!-- Seller Quick Replies -->
+            <div id="sellerQuickReplies" class="hidden px-3.5 pt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+
+            <!-- In-Chat Photo Upload Preview Strip -->
+            <div id="chatPhotoUploadingStrip" class="hidden px-4 py-2 bg-brand-500/10 border-t border-brand-500/20 text-xs font-semibold text-brand-500 flex items-center gap-2 shrink-0">
+              <span>Compressing and sending photo...</span>
+            </div>
+
+            <!-- Composer Bar (Pinned) -->
+            <form id="chatComposerForm" onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 flex items-center gap-2 shrink-0">
+              <label title="Send compressed screenshot" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <input id="chatPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSendChatPhoto(event)" class="hidden" />
+              </label>
+
+              <button id="chatOfferBtn" type="button" onclick="openOfferModal()" title="Send LKR Offer" class="hidden px-2.5 h-10 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold shrink-0 transition-colors">
+                Offer
+              </button>
+
+              <input id="chatMessageInput" type="text" maxlength="600" oninput="handleChatTyping()" placeholder="Type a message (no phone numbers or links)..." class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+              <button type="submit" aria-label="Send message" class="w-10 h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: AUTH-AWARE ENGLISH SETTINGS ==================== -->
+    <section id="tab-settings" class="hidden max-w-3xl mx-auto space-y-5 animate-fade">
+      <!-- Mode & Appearance -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <h2 class="font-display font-bold text-base">Workspace &amp; Appearance</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">Active Mode</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Switch between browsing accounts (Buyer) and managing listings (Seller).</div>
+          </div>
+          <div class="flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <button id="settingsModeBuyer" onclick="setAppMode('buyer')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors">Buyer Mode</button>
+            <button id="settingsModeSeller" onclick="setAppMode('seller')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors">Seller Mode</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="text-sm font-bold">Dark Theme</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Toggle between Dark and Light Liquid Glass appearance.</div>
+          </div>
+          <input id="settingsDarkToggle" type="checkbox" onchange="toggleTheme(this.checked)" class="w-5 h-5 rounded text-brand-600" />
+        </div>
+      </div>
+
+      <!-- Profile Customization (Shown when signed in) -->
+      <div id="settingsProfileCard" class="hidden glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="settingsAvatarMount" class="shrink-0"></div>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-base truncate">Profile Customization</h2>
+              <p id="settingsEmailDisplay" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+            </div>
+          </div>
+          <button onclick="shareSellerProfile(state.user && state.user.uid)" class="px-3.5 py-2 rounded-xl bg-brand-500/12 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold shrink-0">
+            Share My Profile
+          </button>
+        </div>
+
+        <form onsubmit="handleSaveProfile(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Display Name</label>
+            <input id="settingsDisplayName" type="text" required maxlength="40" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Short Bio / Tagline</label>
+            <input id="settingsBio" type="text" maxlength="120" placeholder="e.g. Trusted Free Fire & MLBB Account Seller" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Preferred Games</label>
+            <div id="settingsPreferredGames" class="flex flex-wrap gap-2"></div>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Save Profile</button>
+        </form>
+      </div>
+
+      <!-- Notification & Sound Settings -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <h2 class="font-display font-bold text-base">Notification &amp; Sound Settings</h2>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold">In-App Message Chime</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Play a subtle audio chime when a new message or price drop arrives.</div>
+          </div>
+          <input id="settingsChimeToggle" type="checkbox" onchange="updateLocalPref('chime', this.checked)" class="w-5 h-5 rounded text-brand-600" />
+        </label>
+        <label class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold">Browser / Phone Push Notifications</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Show system notifications with the GLK icon for incoming chat messages.</div>
+          </div>
+          <input id="settingsBrowserNotifToggle" type="checkbox" onchange="toggleBrowserNotifications(this.checked)" class="w-5 h-5 rounded text-brand-600" />
+        </label>
+      </div>
+
+      <!-- Privacy & Safety Controls -->
+      <div id="settingsPrivacyCard" class="hidden glass-card rounded-3xl p-5 space-y-4">
+        <h2 class="font-display font-bold text-base">Privacy &amp; Safety Controls</h2>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold">Show Online Status</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Allow buyers and sellers to see when you are active in chat.</div>
+          </div>
+          <input id="settingsOnlineToggle" type="checkbox" onchange="updateOnlineVisibility(this.checked)" class="w-5 h-5 rounded text-brand-600" />
+        </label>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Blocked Users</div>
+          <div id="settingsBlockedList" class="space-y-2"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Submitted Reports</div>
+          <div id="settingsReportsList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- App & Sharing (Visible to both Guests & Signed-In Users) -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-base">App &amp; Sharing</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Share Game.lk with friends, copy your seller profile link, or install the app.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="shareGameLkApp()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share Game.lk App
+          </button>
+          <button id="settingsShareProfileBtn" onclick="shareSellerProfile(state.user && state.user.uid)" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500/12 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            Share My Profile
+          </button>
+          <button id="settingsInstallAppBtn" onclick="triggerPwaInstall()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Install Game.lk App
+          </button>
+        </div>
+      </div>
+
+      <!-- Data & Account Management (Auth-Aware) -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <h2 class="font-display font-bold text-base">Data &amp; Account Management</h2>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="confirmClearWatchlist()" class="px-4 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">
+            Clear Saved Watchlist
+          </button>
+          <button id="settingsDeleteListingsBtn" onclick="confirmDeleteAllMyListings()" class="hidden px-4 py-2.5 rounded-xl bg-red-600/12 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold transition-colors">
+            Delete All My Listings
+          </button>
+          <button onclick="openTermsModal()" class="px-4 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">
+            Terms &amp; Safety Rules
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="settingsSignInBtn" onclick="signInWithGoogle()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+            Sign in with Google
+          </button>
+          <button id="settingsSignOutBtn" onclick="handleSignOut()" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM FOOTER (DIRECT CHILD OF BODY) ==================== -->
+  <footer class="app-footer border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2">
+      <div>Game.lk — Sri Lanka Gaming Account Marketplace (In-App Chat Only)</div>
+      <button onclick="openTermsModal()" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">Terms &amp; Safety Rules</button>
+    </div>
+  </footer>
+
+  <!-- ==================== Z-900: ALWAYS-VISIBLE FLOATING BOTTOM NAV PILL DOCK ==================== -->
+  <!-- Direct child of <body> so position: fixed works reliably everywhere -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="Main Navigation"></nav>
+
+  <!-- ==================== Z-1250: 1.2s AUTO-FADE SIDE PWA INSTALL TOAST ==================== -->
+  <div id="pwaInstallFloat" role="status" aria-live="polite" onclick="triggerPwaInstall()">
+    <svg class="w-7 h-7 shrink-0" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="28" cy="28" r="26" fill="url(#glkLogoGrad)"/>
+      <circle cx="28" cy="28" r="23" fill="#090e1c" fill-opacity="0.72"/>
+      <text x="28" y="33" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="14">GLK</text>
+    </svg>
+    <span class="pr-1 whitespace-nowrap">Install Game.lk App</span>
+  </div>
+
+  <!-- ==================== Z-1000: SCROLLABLE MODALS (BACKDROP CLICK + ESC CLOSE) ==================== -->
+
+  <!-- Ad Details Modal -->
+  <div id="adDetailModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('adDetailModal')">
+    <div id="adDetailContent" class="w-full sm:max-w-2xl bg-white dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 modal-shell animate-fade" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Seller Profile Modal -->
+  <div id="sellerProfileModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('sellerProfileModal')">
+    <div id="sellerProfileContent" class="w-full sm:max-w-2xl bg-white dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 modal-shell animate-fade" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Edit Listing Modal -->
+  <div id="editListingModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('editListingModal')">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 modal-shell animate-fade" onclick="event.stopPropagation()">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-display font-bold text-base">Edit Account Listing</h3>
+        <button onclick="closeModal('editListingModal')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSaveEditListing(event)" class="modal-body-scroll p-5 space-y-3.5">
+        <input type="hidden" id="editAdId" />
+        <div>
+          <label class="block text-xs font-bold mb-1">Account Title</label>
+          <input id="editAdTitle" required maxlength="100" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Price (LKR)</label>
+            <input id="editAdPrice" required type="number" min="100" step="50" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Login Bind / Account Type</label>
+            <select id="editAdLogin" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800">
+              <option value="Google / Gmail">Google / Gmail</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Moonton">Moonton</option>
+              <option value="VK">VK</option>
+              <option value="Apple ID">Apple ID</option>
+              <option value="Guest / Unlinked">Guest / Unlinked</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Account Details</label>
+          <textarea id="editAdDescription" required rows="4" maxlength="2000" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Send Offer Modal -->
+  <div id="offerModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('offerModal')">
+    <div class="w-full max-w-sm glass-surface rounded-2xl p-5 space-y-4 animate-fade" onclick="event.stopPropagation()">
+      <h3 class="font-display font-bold text-base">Send Price Offer</h3>
+      <form onsubmit="handleSendOffer(event)" class="space-y-3">
+        <input id="offerAmountInput" type="number" required min="100" step="50" placeholder="Enter offer amount in LKR" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+        <div class="flex gap-2 justify-end">
+          <button type="button" onclick="closeModal('offerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Send Offer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post-Purchase Star Rating Modal -->
+  <div id="rateSellerModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('rateSellerModal')">
+    <div class="w-full max-w-sm glass-surface rounded-2xl p-5 space-y-4 animate-fade" onclick="event.stopPropagation()">
+      <h3 class="font-display font-bold text-base">Confirm Purchase &amp; Rate Seller</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Select 1 to 5 stars based on your experience with this seller.</p>
+      <div id="starPickerRow" class="flex items-center justify-center gap-2 py-2"></div>
+      <textarea id="rateReviewInput" rows="3" maxlength="300" placeholder="Optional short review..." class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></textarea>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('rateSellerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+        <button onclick="submitSellerRating()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Submit Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Seller Modal -->
+  <div id="reportSellerModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('reportSellerModal')">
+    <div class="w-full max-w-md glass-surface rounded-2xl p-5 space-y-4 animate-fade" onclick="event.stopPropagation()">
+      <h3 class="font-display font-bold text-base text-red-500">Report Seller</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Why are you reporting this seller?</p>
+      <form onsubmit="handleSubmitReport(event)" class="space-y-3">
+        <select id="reportReasonSelect" required class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800">
+          <option value="">Select a reason...</option>
+          <option value="Scam / Fake Account">Scam / Fake Account</option>
+          <option value="Asked for Off-Platform Contact (WhatsApp/Phone)">Asked for Off-Platform Contact (WhatsApp/Phone)</option>
+          <option value="Recovered Account After Sale">Recovered Account After Sale</option>
+          <option value="Abusive Language / Harassment">Abusive Language / Harassment</option>
+          <option value="Spam / Misleading Listing">Spam / Misleading Listing</option>
+        </select>
+        <textarea id="reportDetailsInput" required rows="3" maxlength="500" placeholder="Provide clear details so Game.lk moderators can review..." class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></textarea>
+        <div class="flex gap-2 justify-end">
+          <button type="button" onclick="closeModal('reportSellerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- First-Chat Safety Checklist Modal -->
+  <div id="safetyChecklistModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('safetyChecklistModal')">
+    <div class="w-full max-w-md glass-surface rounded-2xl p-5 space-y-4 animate-fade" onclick="event.stopPropagation()">
+      <h3 class="font-display font-bold text-base">Game.lk Safety Checklist</h3>
+      <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
+        <li>Keep all chat and screenshots strictly inside Game.lk. Never share phone numbers or WhatsApp links.</li>
+        <li>Verify the Seller's Star Rating, Verified Badge, and Sold Account Proofs before making a deal.</li>
+        <li>Confirm the Login Bind type (Google, Moonton, Facebook, VK) and recovery email status.</li>
+        <li>Game.lk does not process payments or escrow; report suspicious behavior immediately.</li>
+      </ul>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('safetyChecklistModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+        <button onclick="confirmSafetyChecklist()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">I Understand, Start Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms & Safety Rules Modal -->
+  <div id="termsModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('termsModal')">
+    <div class="w-full max-w-lg glass-surface rounded-2xl modal-shell animate-fade" onclick="event.stopPropagation()">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-display font-bold text-base">Terms &amp; Safety Rules</h3>
+        <button onclick="closeModal('termsModal')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body-scroll p-5 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p><strong>1. In-App Chat Only:</strong> Sharing phone numbers, WhatsApp, Telegram, Discord, emails, social handles, or external URLs is strictly prohibited.</p>
+        <p><strong>2. No Payments / No Escrow:</strong> Game.lk is a listing and messaging marketplace only. Game.lk does not hold funds or act as a middleman.</p>
+        <p><strong>3. Authentic Listings:</strong> Only list gaming accounts you legally own. Inactive ads older than 30 days are automatically paused.</p>
+        <p><strong>4. Zero Tolerance for Scams:</strong> Confirmed scammers are permanently banned and all their listings are removed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog -->
+  <div id="confirmDialogModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('confirmDialogModal')">
+    <div class="w-full max-w-sm glass-surface rounded-2xl p-5 space-y-4 animate-fade" onclick="event.stopPropagation()">
+      <h3 id="confirmDialogTitle" class="font-display font-bold text-base">Confirm</h3>
+      <p id="confirmDialogBody" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirmDialogModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+        <button id="confirmDialogOkBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Cross-Platform Share Modal (PC, Tablet, Mobile & Preview Safe) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-[1050] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('shareModal')">
+    <div class="w-full sm:max-w-md glass-surface rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl animate-fade" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="shareModalTitle" class="font-display font-extrabold text-base sm:text-lg truncate">Share Link</h3>
+          <p id="shareModalDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed break-anywhere"></p>
+        </div>
+        <button onclick="closeModal('shareModal')" aria-label="Close share modal" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300 dark:hover:bg-slate-700 shrink-0 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Direct Social Share Grid -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <a id="shareWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.494 2 2 6.493 2 12.03c0 1.77.463 3.497 1.342 5.018L2 22l5.093-1.335a9.99 9.99 0 004.938 1.298h.004c5.536 0 10.03-4.494 10.03-10.03C22.065 6.494 17.571 2 12.031 2zm5.826 14.236c-.246.691-1.431 1.321-1.989 1.404-.508.076-1.168.108-1.886-.119-.435-.138-.993-.323-1.71-.632-3.01-1.3-4.976-4.337-5.126-4.537-.15-.2-1.224-1.629-1.224-3.108 0-1.479.775-2.206 1.05-2.507.275-.3.6-.375.8-.375.2 0 .4.002.575.011.185.009.433-.07.678.518.25.6.85 2.079.925 2.23.075.15.125.325.025.525-.1.2-.15.325-.3.5-.15.175-.315.39-.45.525-.15.15-.306.313-.131.613.175.3.778 1.284 1.67 2.08 1.148 1.023 2.116 1.34 2.416 1.49.3.15.475.125.65-.075.175-.2.75-.875.95-1.175.2-.3.4-.25.675-.15.275.1 1.75.825 2.05.975.3.15.5.225.575.35.075.125.075.725-.171 1.416z"/></svg>
+          <span class="text-[11px] font-bold">WhatsApp</span>
+        </a>
+
+        <a id="shareFacebookBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-blue-500/12 hover:bg-blue-500/20 border border-blue-500/25 text-blue-600 dark:text-blue-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
+          <span class="text-[11px] font-bold">Facebook</span>
+        </a>
+
+        <a id="shareTelegramBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-sky-500/12 hover:bg-sky-500/20 border border-sky-500/25 text-sky-600 dark:text-sky-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          <span class="text-[11px] font-bold">Telegram</span>
+        </a>
+      </div>
+
+      <!-- Read-Only URL Box + 1-Click Copy Link -->
+      <div class="space-y-1.5">
+        <label for="shareModalUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Direct Link</label>
+        <div class="flex items-center gap-2">
+          <input id="shareModalUrlInput" type="text" readonly onclick="this.select()" class="flex-1 min-w-0 px-3 py-2.5 text-xs font-mono rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500" />
+          <button id="shareModalCopyBtn" type="button" onclick="copyShareModalUrl()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Copy Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Native OS Share Sheet Button (Shown only when navigator.share is supported) -->
+      <button id="shareNativeSystemBtn" type="button" onclick="triggerNativeShareFromModal()" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        <span>System Share</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== Z-1200: FULLSCREEN PINCH / ZOOM GALLERY LIGHTBOX ==================== -->
+  <div id="zoomGalleryModal" class="hidden fixed inset-0 z-[1200] bg-black/94 backdrop-blur-xl flex flex-col">
+    <div class="flex items-center justify-between gap-2 px-4 py-3 bg-black/50 border-b border-white/10 text-white shrink-0 z-20">
+      <div class="min-w-0">
+        <div id="zoomCounter" class="text-xs font-bold">1 / 1</div>
+        <div id="zoomCaption" class="text-[11px] text-slate-300 truncate"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="zoomGalleryStep(-0.5)" title="Zoom Out" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">-</button>
+        <button id="zoomResetBtn" onclick="resetZoomTransform()" title="Reset Zoom" class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">100%</button>
+        <button onclick="zoomGalleryStep(0.5)" title="Zoom In" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">+</button>
+        <button onclick="closeZoomGallery()" aria-label="Close gallery" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-red-600 flex items-center justify-center ml-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="zoomStage" class="relative flex-1 overflow-hidden flex items-center justify-center">
+      <button id="zoomPrevBtn" onclick="navigateZoomGallery(-1)" aria-label="Previous image" class="hidden absolute left-3 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <img id="zoomImg" src="" alt="Fullscreen preview" class="max-w-[94vw] max-h-[82vh] object-contain pointer-events-none select-none" draggable="false" />
+      <button id="zoomNextBtn" onclick="navigateZoomGallery(1)" aria-label="Next image" class="hidden absolute right-3 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. FIREBASE COMPAT INITIALIZATION
+    ========================================================================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbp5unVFFHN8admFvfaGLrmF5cXD2qbxE",
+      authDomain: "game-lk.firebaseapp.com",
+      databaseURL: "https://game-lk-default-rtdb.firebaseio.com",
+      projectId: "game-lk",
+      storageBucket: "game-lk.firebasestorage.app",
+      messagingSenderId: "74848738771",
+      appId: "1:74848738771:web:9f0f503049c8422ae62326",
+      measurementId: "G-DMCY7H2PYW"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    /* =========================================================================
+       2. CONSTANTS & APPLICATION STATE
+    ========================================================================= */
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const CHAT_RATE_LIMIT_MS = 2000;
+
+    const GAMES = [
+      { id: 'all', name: 'All Games', color: '#6366f1' },
+      { id: 'freefire', name: 'Free Fire', color: '#f97316' },
+      { id: 'mlbb', name: 'Mobile Legends', color: '#3b82f6' },
+      { id: 'bloodstrike', name: 'Blood Strike', color: '#ef4444' },
+      { id: 'pubg', name: 'PUBG Mobile', color: '#eab308' }
+    ];
+
+    const QUICK_REPLIES = [
+      'Still available',
+      'Price is final',
+      'Check screenshots in description',
+      'Clean bind, ready to transfer'
+    ];
+
+    const ALL_MODAL_IDS = [
+      'adDetailModal', 'sellerProfileModal', 'editListingModal',
+      'offerModal', 'rateSellerModal', 'reportSellerModal',
+      'safetyChecklistModal', 'termsModal', 'confirmDialogModal',
+      'shareModal'
+    ];
+
+    const state = {
+      user: null,
+      mode: localStorage.getItem('glk_mode') || 'buyer',
+      activeTab: 'market',
+      theme: localStorage.getItem('glk_theme') || 'dark',
+      initialAdsLoaded: false,
+      ads: {},
+      users: {},
+      chats: {},
+      reports: {},
+      settings: {},
+      watchlist: JSON.parse(localStorage.getItem('glk_watchlist') || '[]'),
+      recentlyViewed: JSON.parse(localStorage.getItem('glk_recent') || '[]'),
+      viewedThisSession: new Set(),
+      prefs: {
+        chime: localStorage.getItem('glk_pref_chime') !== 'false',
+        browserNotif: localStorage.getItem('glk_pref_bnotif') === 'true'
+      },
+      filters: {
+        search: '',
+        game: 'all',
+        minPrice: '',
+        maxPrice: '',
+        minStars: 0,
+        sort: 'newest',
+        dashboardStatus: 'active',
+        chatSearch: ''
+      },
+      postGame: 'freefire',
+      postPhotos: [],
+      activeChatId: null,
+      lastChatSentAt: 0,
+      typingTimer: null,
+      pendingChatAdId: null,
+      ratingTarget: null,
+      ratingStars: 5,
+      reportTarget: null,
+      urlParamHandled: false,
+      deferredInstallPrompt: null
+    };
+
+    let privateListeners = [];
+    let knownMsgIds = new Set();
+    let initialChatsLoaded = false;
+    let lastToastText = '';
+    let lastToastTime = 0;
+    let confirmDialogCallback = null;
+
+    /* =========================================================================
+       3. DYNAMIC PWA MANIFEST & 1-TAP INSTALL BANNER
+    ========================================================================= */
+    const GLK_SVG_DATA_URI = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><circle cx="96" cy="96" r="92" fill="url(#g)"/><circle cx="96" cy="96" r="80" fill="#090e1c" fill-opacity="0.72"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="52">GLK</text></svg>'
+    );
+
+    function injectPwaManifest() {
+      try {
+        const manifest = {
+          name: 'Game.lk — Sri Lanka Gaming Marketplace',
+          short_name: 'Game.lk',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#060913',
+          theme_color: '#060913',
+          icons: [
+            { src: GLK_SVG_DATA_URI, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: GLK_SVG_DATA_URI, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosSafari() {
+      const ua = window.navigator.userAgent || '';
+      return /iP(ad|hone|od)/i.test(ua) && /WebKit/i.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/i.test(ua);
+    }
+
+    let pwaToastTimer = null;
+
+    function showPwaSideToast() {
+      if (isStandaloneMode()) return;
+      const el = document.getElementById('pwaInstallFloat');
+      if (!el) return;
+
+      clearTimeout(pwaToastTimer);
+      el.style.display = 'flex';
+      el.classList.remove('fade-out');
+
+      requestAnimationFrame(() => {
+        el.classList.add('show');
+      });
+
+      // Automatically fade out and hide after exactly 1.2 seconds (1200ms)
+      pwaToastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        el.classList.add('fade-out');
+        setTimeout(() => {
+          el.style.display = 'none';
+          el.classList.remove('fade-out');
+        }, 360);
+      }, 1200);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      showPwaSideToast();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      clearTimeout(pwaToastTimer);
+      const el = document.getElementById('pwaInstallFloat');
+      if (el) {
+        el.classList.remove('show', 'fade-out');
+        el.style.display = 'none';
+      }
+      showToast('Game.lk installed successfully!', 'success');
+    });
+
+    async function triggerPwaInstall() {
+      if (isStandaloneMode()) {
+        showToast('Game.lk is already installed on your device.', 'info');
+        return;
+      }
+      if (state.deferredInstallPrompt) {
+        state.deferredInstallPrompt.prompt();
+        const res = await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        if (res && res.outcome === 'accepted') {
+          const el = document.getElementById('pwaInstallFloat');
+          if (el) {
+            el.classList.remove('show', 'fade-out');
+            el.style.display = 'none';
+          }
+        }
+      } else if (isIosSafari()) {
+        showToast('In Safari, tap Share -> Add to Home Screen to install Game.lk.', 'info');
+      } else {
+        showToast('Open browser menu -> Install App / Add to Home Screen.', 'info');
+      }
+    }
+
+    // Automatically remove any dynamically injected "Powered by Netlify" badges or drawers
+    function initNetlifyBrandingCleaner() {
+      const clean = () => {
+        document.querySelectorAll('iframe[src*="netlify"], [id*="netlify-"], [class*="netlify-"], a[href*="netlify.com"][target="_blank"]').forEach(el => el.remove());
+        document.querySelectorAll('a, div, span, p').forEach(el => {
+          if (el.children.length === 0 && /powered by netlify/i.test(el.textContent || '')) {
+            el.remove();
+          }
+        });
+      };
+      clean();
+      if (document.body) {
+        new MutationObserver(clean).observe(document.body, { childList: true, subtree: true });
+      }
+    }
+
+    /* =========================================================================
+       4. UTILITIES, XSS SANITIZATION, AVATAR FALLBACK & ANTI-OFF-PLATFORM FILTER
+    ========================================================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatLKR(val) {
+      return 'Rs. ' + Number(val || 0).toLocaleString('en-LK');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-LK', { month: 'short', day: 'numeric' }) + ' ' +
+             d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getGameMeta(id) {
+      return GAMES.find(g => g.id === id) || { id: id || 'other', name: id || 'Other', color: '#6366f1' };
+    }
+
+    function renderAvatarHtml(photoURL, name, sizeClass = 'w-10 h-10', radiusClass = 'rounded-xl') {
+      const initials = (name || 'GL').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'GL';
+      if (photoURL) {
+        return `
+          <div class="${sizeClass} ${radiusClass} bg-brand-600/20 text-brand-500 font-display font-extrabold text-xs flex items-center justify-center overflow-hidden shrink-0 relative">
+            <span class="select-none">${escapeHtml(initials)}</span>
+            <img src="${escapeHtml(photoURL)}" alt="${escapeHtml(name || 'User')}" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" />
+          </div>
+        `;
+      }
+      return `
+        <div class="${sizeClass} ${radiusClass} bg-brand-600/20 text-brand-500 font-display font-extrabold text-xs flex items-center justify-center shrink-0 select-none">
+          ${escapeHtml(initials)}
+        </div>
+      `;
+    }
+
+    function containsOffPlatformOrBlocked(text) {
+      if (!text) return null;
+      const lower = text.toLowerCase();
+      const digitsOnly = text.replace(/[\s\-().+]/g, '');
+      if (/\d{8,}/.test(digitsOnly) || /(?:07\d|947\d)\d{6,}/.test(digitsOnly)) {
+        return 'Phone numbers are not allowed. Keep all communication inside Game.lk.';
+      }
+      const emailRegex = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+      if (emailRegex.test(text)) {
+        return 'Email addresses are not allowed. Keep all communication inside Game.lk.';
+      }
+      const contactRegex = /(https?:\/\/|www\.|\.com\b|\.lk\b|\.net\b|wa\.me|whatsapp|watsapp|telegram|t\.me|discord|instagram|insta\b|facebook|fb\.com|tiktok|messenger|viber|imo\b|call me|text me)/i;
+      if (contactRegex.test(text)) {
+        return 'Off-platform links and social contacts are blocked for your safety.';
+      }
+      const rawKw = state.settings?.blockedKeywords;
+      const keywords = Array.isArray(rawKw) ? rawKw : Object.values(rawKw || {});
+      for (const kw of keywords) {
+        const clean = String(kw || '').trim().toLowerCase();
+        if (clean && lower.includes(clean)) {
+          return `Blocked keyword detected ("${clean}"). Please revise your message.`;
+        }
+      }
+      return null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const now = Date.now();
+      if (msg === lastToastText && now - lastToastTime < 2000) return;
+      lastToastText = msg;
+      lastToastTime = now;
+
+      const mount = document.getElementById('centerToastMount');
+      const tone = type === 'error'
+        ? 'border-red-500/40 bg-red-950/92 text-red-100'
+        : type === 'success'
+        ? 'border-emerald-500/40 bg-emerald-950/92 text-emerald-100'
+        : 'border-brand-500/40 bg-slate-900/92 text-white';
+
+      mount.innerHTML = `
+        <div class="pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-semibold text-center animate-fade ${tone}">
+          ${escapeHtml(msg)}
+        </div>
+      `;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { mount.innerHTML = ''; }, 3000);
+    }
+
+    function openConfirmDialog(title, body, onConfirm) {
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogBody').textContent = body;
+      confirmDialogCallback = onConfirm;
+      document.getElementById('confirmDialogModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmDialogOkBtn').addEventListener('click', async () => {
+      closeModal('confirmDialogModal');
+      if (typeof confirmDialogCallback === 'function') await confirmDialogCallback();
+    });
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // Global Escape key handler for all modals & gallery
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('zoomGalleryModal').classList.contains('hidden')) {
+        closeZoomGallery();
+        return;
+      }
+      for (const id of ALL_MODAL_IDS) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          closeModal(id);
+          return;
+        }
+      }
+    });
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function buildShareUrl(params = {}) {
+      let baseUrl = 'https://game.lk/';
+      try {
+        const loc = window.location;
+        if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:') && loc.origin && loc.origin !== 'null') {
+          baseUrl = loc.origin + loc.pathname;
+        }
+        const url = new URL(baseUrl);
+        url.search = '';
+        url.hash = '';
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            url.searchParams.set(k, String(v));
+          }
+        });
+        return url.toString();
+      } catch (e) {
+        const qs = Object.entries(params)
+          .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
+          .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+          .join('&');
+        return qs ? `${baseUrl}?${qs}` : baseUrl;
+      }
+    }
+
+    let currentSharePayload = { title: '', text: '', url: '', successMsg: 'Link copied to clipboard!' };
+
+    function openShareModal({ title, text, url, successMsg = 'Link copied to clipboard!' }) {
+      if (!url) return;
+      currentSharePayload = {
+        title: title || 'Share Game.lk',
+        text: text || 'Check this out on Game.lk!',
+        url,
+        successMsg
+      };
+
+      document.getElementById('shareModalTitle').textContent = currentSharePayload.title;
+      document.getElementById('shareModalDesc').textContent = currentSharePayload.text;
+
+      const input = document.getElementById('shareModalUrlInput');
+      input.value = url;
+
+      const fullMsg = `${currentSharePayload.text} ${url}`.trim();
+      document.getElementById('shareWhatsappBtn').href = `https://wa.me/?text=${encodeURIComponent(fullMsg)}`;
+      document.getElementById('shareFacebookBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+      document.getElementById('shareTelegramBtn').href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(currentSharePayload.text)}`;
+
+      // Show System Share button only on devices supporting navigator.share
+      const nativeBtn = document.getElementById('shareNativeSystemBtn');
+      nativeBtn.classList.toggle('hidden', typeof navigator.share !== 'function');
+
+      resetShareCopyBtnState();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function resetShareCopyBtnState() {
+      const btn = document.getElementById('shareModalCopyBtn');
+      if (!btn) return;
+      btn.className = 'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 transition-colors';
+      btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span>Copy Link</span>`;
+    }
+
+    async function copyShareModalUrl() {
+      const input = document.getElementById('shareModalUrlInput');
+      const url = input ? input.value : currentSharePayload.url;
+      if (!url) return;
+
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch (e) { copied = false; }
+      }
+      if (!copied && input) {
+        input.focus();
+        input.select();
+        try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      }
+      if (!copied) {
+        copied = copyTextToClipboard(url);
+      }
+
+      if (copied) {
+        const btn = document.getElementById('shareModalCopyBtn');
+        if (btn) {
+          btn.className = 'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 transition-colors';
+          btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Copied</span>`;
+          clearTimeout(window._shareCopyResetTimer);
+          window._shareCopyResetTimer = setTimeout(resetShareCopyBtnState, 2000);
+        }
+        showToast(currentSharePayload.successMsg || 'Link copied to clipboard!', 'success');
+      } else {
+        if (input) { input.focus(); input.select(); }
+        showToast('Press Ctrl+C or long-press the link to copy.', 'info');
+      }
+    }
+
+    async function triggerNativeShareFromModal() {
+      if (typeof navigator.share !== 'function') return;
+      try {
+        await navigator.share({
+          title: currentSharePayload.title,
+          text: currentSharePayload.text,
+          url: currentSharePayload.url
+        });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('System share unavailable here. Use Copy Link or social buttons.', 'info');
+        }
+      }
+    }
+
+    function shareOrCopyLink(payload) {
+      openShareModal(payload);
+    }
+
+    function shareGameLkApp() {
+      const url = buildShareUrl();
+      shareOrCopyLink({
+        title: 'Share Game.lk',
+        text: 'Buy and sell Free Fire, MLBB, Blood Strike & PUBG accounts safely with In-App Chat on Game.lk.',
+        url,
+        successMsg: 'Game.lk app link copied to clipboard!'
+      });
+    }
+
+    /* =========================================================================
+       5. IMAGE COMPRESSION, AUDIO CHIME & IN-APP / PHONE NOTIFICATIONS
+    ========================================================================= */
+    function compressImageFile(file, maxDim = 1200, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('No file selected.'));
+        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+          return reject(new Error('Only JPG, PNG, and WebP images are allowed.'));
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          return reject(new Error('Image exceeds 10MB size limit.'));
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function playNotificationChime() {
+      if (!state.prefs.chime) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.exponentialRampToValueAtTime(1046, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function showInAppNotification(title, body, onClick) {
+      playNotificationChime();
+      const mount = document.getElementById('msgNotifMount');
+      if (mount) {
+        window._notifClickHandler = () => {
+          mount.innerHTML = '';
+          if (typeof onClick === 'function') onClick();
+        };
+        mount.innerHTML = `
+          <div onclick="window._notifClickHandler && window._notifClickHandler()" class="pointer-events-auto cursor-pointer glass-surface rounded-2xl p-3.5 shadow-2xl border border-brand-500/30 flex items-center justify-between gap-3 animate-slide-down">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">GLK</div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-xs truncate">${escapeHtml(title)}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 truncate">${escapeHtml(body)}</div>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); document.getElementById('msgNotifMount').innerHTML='';" aria-label="Dismiss notification" class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+        clearTimeout(window._msgNotifTimer);
+        window._msgNotifTimer = setTimeout(() => { mount.innerHTML = ''; }, 5000);
+      }
+
+      if (state.prefs.browserNotif && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, { body, icon: GLK_SVG_DATA_URI });
+          n.onclick = () => {
+            window.focus();
+            if (typeof onClick === 'function') onClick();
+            n.close();
+          };
+        } catch (e) {}
+      }
+    }
+
+    /* =========================================================================
+       6. FULLSCREEN PINCH / ZOOM GALLERY ENGINE
+    ========================================================================= */
+    const zoomState = {
+      items: [],
+      index: 0,
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      pinchDist: 0,
+      pinchStartScale: 1,
+      lastTap: 0
+    };
+
+    function openZoomGallery(items, startIndex = 0) {
+      if (!items || !items.length) return;
+      zoomState.items = items.map(it => typeof it === 'string' ? { src: it, caption: '' } : it);
+      zoomState.index = Math.max(0, Math.min(startIndex, zoomState.items.length - 1));
+      document.getElementById('zoomGalleryModal').classList.remove('hidden');
+      renderZoomGalleryItem();
+    }
+
+    function closeZoomGallery() {
+      document.getElementById('zoomGalleryModal').classList.add('hidden');
+      resetZoomTransform();
+    }
+
+    function renderZoomGalleryItem() {
+      const item = zoomState.items[zoomState.index];
+      document.getElementById('zoomImg').src = item.src;
+      document.getElementById('zoomCounter').textContent = `${zoomState.index + 1} / ${zoomState.items.length}`;
+      document.getElementById('zoomCaption').textContent = item.caption || '';
+      const multi = zoomState.items.length > 1;
+      document.getElementById('zoomPrevBtn').classList.toggle('hidden', !multi);
+      document.getElementById('zoomNextBtn').classList.toggle('hidden', !multi);
+      resetZoomTransform();
+    }
+
+    function navigateZoomGallery(dir) {
+      if (zoomState.items.length <= 1) return;
+      zoomState.index = (zoomState.index + dir + zoomState.items.length) % zoomState.items.length;
+      renderZoomGalleryItem();
+    }
+
+    function applyZoomTransform() {
+      const img = document.getElementById('zoomImg');
+      img.style.transform = `translate3d(${zoomState.tx}px, ${zoomState.ty}px, 0) scale(${zoomState.scale})`;
+      document.getElementById('zoomResetBtn').textContent = Math.round(zoomState.scale * 100) + '%';
+    }
+
+    function resetZoomTransform() {
+      zoomState.scale = 1;
+      zoomState.tx = 0;
+      zoomState.ty = 0;
+      applyZoomTransform();
+    }
+
+    function zoomGalleryStep(delta) {
+      zoomState.scale = Math.max(1, Math.min(4, +(zoomState.scale + delta).toFixed(2)));
+      if (zoomState.scale === 1) { zoomState.tx = 0; zoomState.ty = 0; }
+      applyZoomTransform();
+    }
+
+    function initZoomGalleryEvents() {
+      const stage = document.getElementById('zoomStage');
+
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomGalleryStep(e.deltaY < 0 ? 0.35 : -0.35);
+      }, { passive: false });
+
+      stage.addEventListener('dblclick', () => {
+        if (zoomState.scale > 1.1) resetZoomTransform();
+        else { zoomState.scale = 2.5; applyZoomTransform(); }
+      });
+
+      stage.addEventListener('mousedown', (e) => {
+        if (zoomState.scale <= 1) return;
+        zoomState.dragging = true;
+        zoomState.startX = e.clientX - zoomState.tx;
+        zoomState.startY = e.clientY - zoomState.ty;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!zoomState.dragging) return;
+        zoomState.tx = e.clientX - zoomState.startX;
+        zoomState.ty = e.clientY - zoomState.startY;
+        applyZoomTransform();
+      });
+      window.addEventListener('mouseup', () => { zoomState.dragging = false; });
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          zoomState.pinchDist = Math.hypot(dx, dy);
+          zoomState.pinchStartScale = zoomState.scale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - zoomState.lastTap < 280) {
+            if (zoomState.scale > 1.1) resetZoomTransform();
+            else { zoomState.scale = 2.5; applyZoomTransform(); }
+          }
+          zoomState.lastTap = now;
+          if (zoomState.scale > 1) {
+            zoomState.dragging = true;
+            zoomState.startX = e.touches[0].clientX - zoomState.tx;
+            zoomState.startY = e.touches[0].clientY - zoomState.ty;
+          }
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && zoomState.pinchDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          zoomState.scale = Math.max(1, Math.min(4, zoomState.pinchStartScale * (dist / zoomState.pinchDist)));
+          if (zoomState.scale === 1) { zoomState.tx = 0; zoomState.ty = 0; }
+          applyZoomTransform();
+        } else if (e.touches.length === 1 && zoomState.dragging && zoomState.scale > 1) {
+          e.preventDefault();
+          zoomState.tx = e.touches[0].clientX - zoomState.startX;
+          zoomState.ty = e.touches[0].clientY - zoomState.startY;
+          applyZoomTransform();
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', () => {
+        zoomState.dragging = false;
+        zoomState.pinchDist = 0;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('zoomGalleryModal').classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') navigateZoomGallery(-1);
+        if (e.key === 'ArrowRight') navigateZoomGallery(1);
+      });
+    }
+
+    /* =========================================================================
+       7. FIREBASE AUTHENTICATION & REALTIME DATABASE LISTENERS
+    ========================================================================= */
+    function handleDbError(context, err) {
+      if (err && String(err.code || err.message).includes('PERMISSION_DENIED')) {
+        console.warn(`RTDB permission notice (${context})`);
+      }
+    }
+
+    function detachPrivateListeners() {
+      privateListeners.forEach(({ ref, cb }) => ref.off('value', cb));
+      privateListeners = [];
+    }
+
+    function attachPublicListeners() {
+      db.ref('settings').on('value', (snap) => {
+        state.settings = snap.val() || {};
+        applyAdminSettingsSync();
+      }, (err) => handleDbError('settings', err));
+
+      db.ref('users').on('value', (snap) => {
+        state.users = snap.val() || {};
+        renderHeaderAuth();
+        renderAll();
+        tryHandleInitialUrlParams();
+      }, (err) => handleDbError('users', err));
+
+      db.ref('ads').on('value', (snap) => {
+        const prevAds = state.ads || {};
+        const nextAds = snap.val() || {};
+
+        if (state.initialAdsLoaded) {
+          for (const adId of state.watchlist) {
+            const oldAd = prevAds[adId];
+            const newAd = nextAds[adId];
+            if (oldAd && newAd && Number(newAd.price) < Number(oldAd.price)) {
+              showInAppNotification(
+                'Watchlist Price Drop!',
+                `${newAd.title} dropped to ${formatLKR(newAd.price)}`,
+                () => openAdDetail(adId)
+              );
+            }
+          }
+        }
+
+        state.ads = nextAds;
+        state.initialAdsLoaded = true;
+        enforceAutoPauseForCurrentSeller();
+        renderAll();
+        tryHandleInitialUrlParams();
+      }, (err) => {
+        handleDbError('ads', err);
+        state.initialAdsLoaded = true;
+        renderMarket();
+      });
+    }
+
+    function attachPrivateListeners(uid) {
+      detachPrivateListeners();
+      initialChatsLoaded = false;
+
+      const chatsRef = db.ref('chats');
+      const chatsCb = (snap) => {
+        const val = snap.val() || {};
+        Object.entries(val).forEach(([chatId, chat]) => {
+          if (!chat || (chat.buyerUid !== uid && chat.sellerUid !== uid)) return;
+          const msgs = chat.messages || {};
+          Object.entries(msgs).forEach(([msgId, m]) => {
+            if (!knownMsgIds.has(msgId)) {
+              knownMsgIds.add(msgId);
+              if (initialChatsLoaded && m.senderUid !== uid) {
+                const isViewingThis = state.activeTab === 'chats' && state.activeChatId === chatId;
+                if (!isViewingThis) {
+                  const senderName = getUserDisplayName(m.senderUid);
+                  const preview = m.image ? 'Sent a photo' : m.type === 'offer' ? `Offer: ${formatLKR(m.offerAmount)}` : (m.text || 'New message');
+                  showInAppNotification(`${senderName} • ${chat.adTitle || 'Game.lk'}`, preview, () => {
+                    switchTab('chats');
+                    openChatThread(chatId);
+                  });
+                }
+              }
+            }
+          });
+        });
+        initialChatsLoaded = true;
+        state.chats = val;
+        renderNavigation();
+        if (state.activeTab === 'chats') renderChats();
+      };
+      chatsRef.on('value', chatsCb, (err) => handleDbError('chats', err));
+      privateListeners.push({ ref: chatsRef, cb: chatsCb });
+
+      const repRef = db.ref('reports');
+      const repCb = (snap) => {
+        state.reports = snap.val() || {};
+        if (state.activeTab === 'settings') renderSettings();
+      };
+      repRef.on('value', repCb, (err) => handleDbError('reports', err));
+      privateListeners.push({ ref: repRef, cb: repCb });
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      state.user = user || null;
+      if (user) {
+        try {
+          const userRef = db.ref(`users/${user.uid}`);
+          const snap = await userRef.once('value');
+          const existing = snap.val() || {};
+          await userRef.update({
+            displayName: existing.displayName || user.displayName || 'Game.lk User',
+            email: user.email || '',
+            photoURL: user.photoURL || '',
+            online: existing.showOnline !== false,
+            lastSeen: Date.now()
+          });
+        } catch (e) { handleDbError('userProfileSync', e); }
+        attachPrivateListeners(user.uid);
+        enforceAutoPauseForCurrentSeller();
+      } else {
+        detachPrivateListeners();
+        state.chats = {};
+        state.reports = {};
+        state.activeChatId = null;
+        document.body.classList.remove('in-active-chat');
+      }
+      renderHeaderAuth();
+      renderAll();
+    });
+
+    async function signInWithGoogle() {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        showToast('Signed in with Google', 'success');
+      } catch (err) {
+        showToast(err.message || 'Sign-in failed. Allow popups and try again.', 'error');
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        if (state.user) {
+          await db.ref(`users/${state.user.uid}/online`).set(false).catch(() => {});
+        }
+        await auth.signOut();
+        showToast('Signed out', 'info');
+      } catch (e) {
+        showToast('Error signing out', 'error');
+      }
+    }
+
+    /* =========================================================================
+       8. ADMIN SETTINGS SYNC & AUTO-PAUSE OLD ADS (30 DAYS)
+    ========================================================================= */
+    function applyAdminSettingsSync() {
+      const s = state.settings || {};
+
+      const maint = s.maintenanceMode;
+      const maintEnabled = typeof maint === 'boolean' ? maint : !!(maint && maint.enabled);
+      const maintMsg = (maint && maint.message) || 'Game.lk is undergoing scheduled maintenance. Please check back shortly.';
+      document.getElementById('maintenanceOverlay').classList.toggle('hidden', !maintEnabled);
+      document.getElementById('maintenanceMessageText').textContent = maintMsg;
+
+      const ann = s.announcement;
+      const annActive = typeof ann === 'string' ? ann.trim().length > 0 : !!(ann && ann.active && ann.text);
+      const annText = typeof ann === 'string' ? ann : (ann && ann.text) || '';
+      const banner = document.getElementById('announcementBanner');
+      if (annActive) {
+        document.getElementById('announcementBannerText').textContent = annText;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function isAdExpired30Days(ad) {
+      const refTime = Number(ad.updatedAt || ad.createdAt || 0);
+      return refTime > 0 && (Date.now() - refTime) > THIRTY_DAYS_MS;
+    }
+
+    async function enforceAutoPauseForCurrentSeller() {
+      if (!state.user) return;
+      const uid = state.user.uid;
+      for (const [adId, ad] of Object.entries(state.ads)) {
+        if (ad && ad.sellerUid === uid && (ad.status || 'active') === 'active' && isAdExpired30Days(ad)) {
+          try {
+            await db.ref(`ads/${adId}`).update({
+              status: 'paused',
+              autoPausedReason: '30_days_inactive',
+              autoPausedAt: Date.now()
+            });
+          } catch (e) { handleDbError('autoPause', e); }
+        }
+      }
+    }
+
+    function isCurrentUserBanned() {
+      if (!state.user) return false;
+      return !!(state.users[state.user.uid] && state.users[state.user.uid].banned);
+    }
+
+    function getCurrentUserBanReason() {
+      if (!state.user) return '';
+      return (state.users[state.user.uid] && state.users[state.user.uid].banReason) || 'Account suspended by Game.lk Admin.';
+    }
+
+    /* =========================================================================
+       9. USER HELPERS, RATINGS, VERIFIED BADGE & RESPONSE TIME
+    ========================================================================= */
+    function getUserDisplayName(uid) {
+      const u = state.users[uid];
+      return (u && (u.displayName || u.name)) || 'Game.lk User';
+    }
+
+    function getUserRatingStats(uid) {
+      const u = state.users[uid];
+      const ratings = Object.values((u && u.ratings) || {});
+      if (!ratings.length) return { avg: 0, count: 0 };
+      const sum = ratings.reduce((acc, r) => acc + Number(r.stars || 0), 0);
+      return { avg: +(sum / ratings.length).toFixed(1), count: ratings.length };
+    }
+
+    function getVerifiedBadgeHtml(uid) {
+      const u = state.users[uid];
+      if (!u || !u.verified) return '';
+      return `<span title="Verified Seller" class="inline-flex items-center text-sky-500 shrink-0"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></span>`;
+    }
+
+    function getResponseTimeBadgeHtml(uid) {
+      const u = state.users[uid];
+      const ms = Number(u && u.avgResponseMs);
+      if (!ms || ms <= 0) return '';
+      const label = ms < 15 * 60 * 1000 ? 'Replies fast' : ms < 60 * 60 * 1000 ? 'Replies within 1h' : 'Usually replies in a few hours';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">${label}</span>`;
+    }
+
+    function getStarSvg(filled = true, size = 'w-3.5 h-3.5') {
+      return `<svg class="${size} ${filled ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+    }
+
+    /* =========================================================================
+       10. NAVIGATION (ALWAYS-VISIBLE FLOATING BOTTOM PILL), MODE & THEME
+    ========================================================================= */
+    function getTotalUnreadCount() {
+      if (!state.user) return 0;
+      const uid = state.user.uid;
+      let total = 0;
+      Object.values(state.chats).forEach(chat => {
+        if (!chat || (chat.buyerUid !== uid && chat.sellerUid !== uid)) return;
+        const lastRead = Number((chat.lastRead && chat.lastRead[uid]) || 0);
+        Object.values(chat.messages || {}).forEach(m => {
+          if (m.senderUid !== uid && Number(m.timestamp || 0) > lastRead) total++;
+        });
+      });
+      return total;
+    }
+
+    function getNavItemsForMode() {
+      if (state.mode === 'seller') {
+        return [
+          { id: 'dashboard', label: 'Dashboard', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>' },
+          { id: 'post', label: 'Post Ad', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>' },
+          { id: 'chats', label: 'Chats', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>' },
+          { id: 'settings', label: 'Settings', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>' }
+        ];
+      }
+      return [
+        { id: 'market', label: 'Market', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+        { id: 'saved', label: 'Watchlist', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>' },
+        { id: 'chats', label: 'Chats', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>' },
+        { id: 'settings', label: 'Settings', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>' }
+      ];
+    }
+
+    function renderNavigation() {
+      const items = getNavItemsForMode();
+      const unread = getTotalUnreadCount();
+
+      const isBuyer = state.mode === 'buyer';
+      const activeCls = 'bg-brand-600 text-white shadow-sm';
+      const inactiveCls = 'text-slate-600 dark:text-slate-300 hover:text-brand-500';
+      document.getElementById('headerModeBuyer').className = `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${isBuyer ? activeCls : inactiveCls}`;
+      document.getElementById('headerModeSeller').className = `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${!isBuyer ? activeCls : inactiveCls}`;
+      document.getElementById('settingsModeBuyer').className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isBuyer ? activeCls : inactiveCls}`;
+      document.getElementById('settingsModeSeller').className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${!isBuyer ? activeCls : inactiveCls}`;
+
+      // Floating Bottom Pill Dock (Both Mobile & Desktop)
+      document.getElementById('bottomNav').innerHTML = items.map(it => {
+        const active = state.activeTab === it.id;
+        return `
+          <button onclick="switchTab('${it.id}')" class="relative flex-1 flex flex-col items-center justify-center py-2 px-2 rounded-full text-[10px] sm:text-[11px] font-bold transition-all ${
+            active
+              ? 'bg-brand-600 text-white shadow-md'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${it.icon}</svg>
+            <span class="leading-none">${it.label}</span>
+            ${it.id === 'chats' && unread > 0 ? `<span class="absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow">${unread > 99 ? '99+' : unread}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeaderAuth() {
+      const mount = document.getElementById('headerAuthArea');
+      if (state.user) {
+        const name = getUserDisplayName(state.user.uid);
+        mount.innerHTML = `
+          <button onclick="switchTab('settings')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 hover:border-brand-500 transition-colors">
+            ${renderAvatarHtml(state.user.photoURL, name, 'w-7 h-7', 'rounded-lg')}
+            <span class="hidden lg:inline text-xs font-bold max-w-[90px] truncate">${escapeHtml(name)}</span>
+          </button>
+        `;
+      } else {
+        mount.innerHTML = `
+          <button onclick="signInWithGoogle()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
+            Sign In
+          </button>
+        `;
+      }
+    }
+
+    function setAppMode(mode) {
+      state.mode = mode;
+      localStorage.setItem('glk_mode', mode);
+      const validTabs = getNavItemsForMode().map(i => i.id);
+      if (!validTabs.includes(state.activeTab)) {
+        state.activeTab = mode === 'seller' ? 'dashboard' : 'market';
+      }
+      switchTab(state.activeTab);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      if (tabId !== 'chats') {
+        document.body.classList.remove('in-active-chat');
+      } else if (state.activeChatId) {
+        document.body.classList.add('in-active-chat');
+      }
+      ['market', 'saved', 'post', 'dashboard', 'chats', 'settings'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme(forceDark) {
+      state.theme = typeof forceDark === 'boolean' ? (forceDark ? 'dark' : 'light') : (state.theme === 'dark' ? 'light' : 'dark');
+      localStorage.setItem('glk_theme', state.theme);
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const chk = document.getElementById('settingsDarkToggle');
+      if (chk) chk.checked = state.theme === 'dark';
+    }
+
+    function renderAll() {
+      renderNavigation();
+      if (state.activeTab === 'market') renderMarket();
+      if (state.activeTab === 'saved') renderSaved();
+      if (state.activeTab === 'post') renderPostTab();
+      if (state.activeTab === 'dashboard') renderDashboard();
+      if (state.activeTab === 'chats') renderChats();
+      if (state.activeTab === 'settings') renderSettings();
+    }
+
+    /* =========================================================================
+       11. MARKET (BUYER MODE), RECENTLY VIEWED & WATCHLIST
+    ========================================================================= */
+    function onMarketSearch(val) {
+      state.filters.search = val;
+      document.getElementById('marketSearchInput').value = val;
+      document.getElementById('clearMarketSearchBtn').classList.toggle('hidden', !val);
+      renderMarket();
+    }
+
+    function resetMarketFilters() {
+      state.filters = { ...state.filters, search: '', game: 'all', minPrice: '', maxPrice: '', minStars: 0, sort: 'newest' };
+      document.getElementById('marketSearchInput').value = '';
+      document.getElementById('clearMarketSearchBtn').classList.add('hidden');
+      document.getElementById('filterMinPrice').value = '';
+      document.getElementById('filterMaxPrice').value = '';
+      document.getElementById('filterMinStars').value = '0';
+      document.getElementById('marketSortSelect').value = 'newest';
+      renderMarket();
+    }
+
+    function renderAdCardHtml(adId, ad) {
+      const meta = getGameMeta(ad.game);
+      const cover = ad.photos && ad.photos[0];
+      const saved = state.watchlist.includes(adId);
+      const rating = getUserRatingStats(ad.sellerUid);
+      const hasDrop = ad.previousPrice && Number(ad.previousPrice) > Number(ad.price);
+
+      return `
+        <div class="glass-card rounded-2xl overflow-hidden flex flex-col hover:border-brand-500/40">
+          <div class="listing-thumb relative bg-slate-900 cursor-pointer shrink-0" onclick="openAdDetail('${escapeHtml(adId)}')">
+            ${cover
+              ? `<img src="${cover}" alt="${escapeHtml(ad.title)}" class="w-full h-full object-cover" loading="lazy" />`
+              : `<div class="w-full h-full p-4 flex flex-col justify-between text-white" style="background:linear-gradient(135deg, ${meta.color}, #0f172a);">
+                   <span class="self-start px-2.5 py-1 rounded-lg bg-black/35 text-[11px] font-bold uppercase">${escapeHtml(meta.name)}</span>
+                   <span class="text-xs font-semibold opacity-90">${escapeHtml(ad.loginType || '')}</span>
+                 </div>`
+            }
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-white text-[10px] font-bold">${escapeHtml(meta.name)}</span>
+              ${ad.featured ? `<span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold uppercase">Featured</span>` : ''}
+              ${hasDrop ? `<span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">Price Drop</span>` : ''}
+            </div>
+            <button onclick="event.stopPropagation(); toggleWatchlist('${escapeHtml(adId)}')" aria-label="Save listing" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl bg-black/55 backdrop-blur-md flex items-center justify-center ${saved ? 'text-brand-400' : 'text-white'} hover:bg-black/75">
+              <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            </button>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div class="cursor-pointer" onclick="openAdDetail('${escapeHtml(adId)}')">
+              <h3 class="font-display font-bold text-sm leading-snug line-clamp-2 break-anywhere mb-2">${escapeHtml(ad.title)}</h3>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(ad.loginType || 'Bind')}</span>
+                <span class="text-[11px] text-slate-400">${Number(ad.views || 0)} views</span>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 flex items-end justify-between gap-2">
+              <div class="shrink-0">
+                <div class="font-display font-extrabold text-base text-brand-600 dark:text-brand-400">${formatLKR(ad.price)}</div>
+                ${hasDrop ? `<div class="text-[11px] text-slate-400 line-through">${formatLKR(ad.previousPrice)}</div>` : ''}
+              </div>
+              <button onclick="openSellerProfile('${escapeHtml(ad.sellerUid)}')" class="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-500 min-w-0">
+                <span class="truncate">${escapeHtml(getUserDisplayName(ad.sellerUid))}</span>
+                ${getVerifiedBadgeHtml(ad.sellerUid)}
+                ${rating.count ? `<span class="inline-flex items-center gap-0.5 text-amber-500 font-bold shrink-0">${getStarSvg(true, 'w-3 h-3')}${rating.avg}</span>` : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMarket() {
+      const banBanner = document.getElementById('bannedNoticeMarket');
+      if (isCurrentUserBanned()) {
+        banBanner.textContent = `Your account is restricted: ${getCurrentUserBanReason()}`;
+        banBanner.classList.remove('hidden');
+      } else {
+        banBanner.classList.add('hidden');
+      }
+
+      document.getElementById('marketGamePills').innerHTML = GAMES.map(g => {
+        const active = state.filters.game === g.id;
+        return `<button onclick="state.filters.game='${g.id}'; renderMarket();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${active ? 'bg-brand-600 border-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${g.name}</button>`;
+      }).join('');
+
+      const recentValid = state.recentlyViewed.filter(id => state.ads[id] && (state.ads[id].status || 'active') === 'active' && !isAdExpired30Days(state.ads[id])).slice(0, 5);
+      const rvSec = document.getElementById('recentlyViewedSection');
+      if (recentValid.length) {
+        rvSec.classList.remove('hidden');
+        document.getElementById('recentlyViewedStrip').innerHTML = recentValid.map(id => {
+          const ad = state.ads[id];
+          const thumb = ad.photos && ad.photos[0];
+          return `
+            <button onclick="openAdDetail('${escapeHtml(id)}')" class="glass-card rounded-xl p-2 flex items-center gap-2.5 shrink-0 w-56 text-left hover:border-brand-500/40">
+              <div class="w-11 h-11 rounded-lg bg-slate-800 overflow-hidden shrink-0">
+                ${thumb ? `<img src="${thumb}" class="w-full h-full object-cover"/>` : ''}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(ad.title)}</div>
+                <div class="text-[11px] font-extrabold text-brand-500">${formatLKR(ad.price)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else {
+        rvSec.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('marketGrid');
+      if (!state.initialAdsLoaded) {
+        document.getElementById('marketCountLabel').textContent = 'Loading...';
+        grid.innerHTML = Array(8).fill(0).map(() => `
+          <div class="glass-card rounded-2xl overflow-hidden animate-pulse">
+            <div class="listing-thumb bg-slate-200 dark:bg-slate-800"></div>
+            <div class="p-4 space-y-3">
+              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
+              <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2"></div>
+              <div class="h-5 bg-slate-200 dark:bg-slate-800 rounded w-1/3"></div>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const f = state.filters;
+      let entries = Object.entries(state.ads).filter(([, ad]) => {
+        if (!ad) return false;
+        if ((ad.status || 'active') !== 'active') return false;
+        if (isAdExpired30Days(ad)) return false;
+        return true;
+      });
+
+      if (f.game !== 'all') entries = entries.filter(([, ad]) => ad.game === f.game);
+      if (f.minPrice !== '') entries = entries.filter(([, ad]) => Number(ad.price) >= Number(f.minPrice));
+      if (f.maxPrice !== '') entries = entries.filter(([, ad]) => Number(ad.price) <= Number(f.maxPrice));
+      if (f.minStars > 0) entries = entries.filter(([, ad]) => getUserRatingStats(ad.sellerUid).avg >= f.minStars);
+      if (f.search) {
+        const q = f.search.toLowerCase();
+        entries = entries.filter(([, ad]) => {
+          const hay = [ad.title, ad.description, ad.loginType, getGameMeta(ad.game).name, getUserDisplayName(ad.sellerUid)].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      entries.sort(([, a], [, b]) => {
+        if (!!b.featured !== !!a.featured) return b.featured ? 1 : -1;
+        if (f.sort === 'price_asc') return Number(a.price) - Number(b.price);
+        if (f.sort === 'price_desc') return Number(b.price) - Number(a.price);
+        if (f.sort === 'top_rated') return getUserRatingStats(b.sellerUid).avg - getUserRatingStats(a.sellerUid).avg;
+        return Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0);
+      });
+
+      document.getElementById('marketCountLabel').textContent = `${entries.length} account${entries.length === 1 ? '' : 's'}`;
+      grid.innerHTML = entries.length
+        ? entries.map(([id, ad]) => renderAdCardHtml(id, ad)).join('')
+        : `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-500">No active accounts match your filters.</div>`;
+    }
+
+    function toggleWatchlist(adId) {
+      const idx = state.watchlist.indexOf(adId);
+      if (idx >= 0) {
+        state.watchlist.splice(idx, 1);
+        showToast('Removed from Watchlist', 'info');
+      } else {
+        state.watchlist.push(adId);
+        showToast('Saved to Watchlist (Price Drop Alerts active)', 'success');
+      }
+      localStorage.setItem('glk_watchlist', JSON.stringify(state.watchlist));
+      renderAll();
+    }
+
+    function renderSaved() {
+      const valid = state.watchlist.filter(id => state.ads[id]);
+      document.getElementById('savedCountLabel').textContent = `${valid.length} saved`;
+      document.getElementById('savedGrid').innerHTML = valid.length
+        ? valid.map(id => renderAdCardHtml(id, state.ads[id])).join('')
+        : `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-500">Your Watchlist is empty. Tap the bookmark icon on any listing to save it.</div>`;
+    }
+
+    function recordRecentlyViewed(adId) {
+      state.recentlyViewed = [adId, ...state.recentlyViewed.filter(id => id !== adId)].slice(0, 5);
+      localStorage.setItem('glk_recent', JSON.stringify(state.recentlyViewed));
+    }
+
+    function clearRecentlyViewed() {
+      state.recentlyViewed = [];
+      localStorage.removeItem('glk_recent');
+      renderMarket();
+    }
+
+    /* =========================================================================
+       12. AD DETAILS, SHARE AD LINK & SHAREABLE SELLER PROFILE (?seller=UID)
+    ========================================================================= */
+    function openAdDetail(adId) {
+      const ad = state.ads[adId];
+      if (!ad) { showToast('Listing not found.', 'error'); return; }
+
+      recordRecentlyViewed(adId);
+      if (!state.viewedThisSession.has(adId)) {
+        state.viewedThisSession.add(adId);
+        db.ref(`ads/${adId}/views`).set(Number(ad.views || 0) + 1).catch(() => {});
+      }
+
+      const meta = getGameMeta(ad.game);
+      const photos = ad.photos || [];
+      const rating = getUserRatingStats(ad.sellerUid);
+      const hasDrop = ad.previousPrice && Number(ad.previousPrice) > Number(ad.price);
+      const isOwner = state.user && state.user.uid === ad.sellerUid;
+      const sellerName = getUserDisplayName(ad.sellerUid);
+      const sellerPhoto = state.users[ad.sellerUid] && state.users[ad.sellerUid].photoURL;
+
+      document.getElementById('adDetailContent').innerHTML = `
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-500 text-[10px] font-bold uppercase">${escapeHtml(meta.name)}</span>
+            <h2 class="font-display font-extrabold text-base truncate mt-0.5">${escapeHtml(ad.title)}</h2>
+          </div>
+          <button onclick="closeModal('adDetailModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body-scroll">
+          <div class="relative h-60 sm:h-72 bg-black flex items-center justify-center">
+            ${photos.length
+              ? `<img src="${photos[0]}" onclick="openAdPhotosGallery('${escapeHtml(adId)}', 0)" class="w-full h-full object-contain cursor-zoom-in" alt="${escapeHtml(ad.title)}" />`
+              : `<div class="w-full h-full p-6 flex flex-col justify-between text-white" style="background:linear-gradient(135deg, ${meta.color}, #0f172a);">
+                   <span class="self-start px-3 py-1 rounded-lg bg-black/35 text-xs font-bold uppercase">${escapeHtml(meta.name)}</span>
+                   <span class="text-sm font-bold">${escapeHtml(ad.loginType || '')}</span>
+                 </div>`
+            }
+            ${photos.length > 0 ? `<span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-bold">Tap to Zoom (${photos.length})</span>` : ''}
+          </div>
+
+          ${photos.length > 1 ? `
+            <div class="flex gap-2 p-3 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+              ${photos.map((p, idx) => `<img src="${p}" onclick="openAdPhotosGallery('${escapeHtml(adId)}', ${idx})" class="w-16 h-16 rounded-xl object-cover cursor-zoom-in shrink-0 border border-slate-200 dark:border-slate-800" />`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-400 mb-1">${Number(ad.views || 0)} views • ${formatTime(ad.updatedAt || ad.createdAt)}</div>
+                <h3 class="font-display font-extrabold text-lg break-anywhere">${escapeHtml(ad.title)}</h3>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-display font-extrabold text-xl text-brand-600 dark:text-brand-400">${formatLKR(ad.price)}</div>
+                ${hasDrop ? `<div class="text-xs text-slate-400 line-through">${formatLKR(ad.previousPrice)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="font-bold uppercase text-slate-400">Login Bind / Account Type</span>
+              <span class="font-bold">${escapeHtml(ad.loginType || '—')}</span>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Account Details</h4>
+              <p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-anywhere leading-relaxed bg-slate-100/70 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">${escapeHtml(ad.description)}</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="closeModal('adDetailModal'); openSellerProfile('${escapeHtml(ad.sellerUid)}')">
+                ${renderAvatarHtml(sellerPhoto, sellerName, 'w-11 h-11', 'rounded-xl')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 font-display font-bold text-sm">
+                    <span class="truncate">${escapeHtml(sellerName)}</span>
+                    ${getVerifiedBadgeHtml(ad.sellerUid)}
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap mt-0.5 text-[11px] text-slate-500">
+                    <span>${rating.count ? `${rating.avg} / 5 (${rating.count})` : 'No ratings yet'}</span>
+                    ${getResponseTimeBadgeHtml(ad.sellerUid)}
+                  </div>
+                </div>
+              </div>
+              <button onclick="closeModal('adDetailModal'); openSellerProfile('${escapeHtml(ad.sellerUid)}')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold shrink-0">Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 shrink-0 bg-white dark:bg-slate-950">
+          ${!isOwner ? `<button onclick="initiateChatForAd('${escapeHtml(adId)}')" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Chat with Seller</button>` : ''}
+          <button onclick="shareAdLink('${escapeHtml(adId)}')" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Share Ad</button>
+          <button onclick="toggleWatchlist('${escapeHtml(adId)}')" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">${state.watchlist.includes(adId) ? 'Saved' : 'Save'}</button>
+        </div>
+      `;
+      document.getElementById('adDetailModal').classList.remove('hidden');
+    }
+
+    function openAdPhotosGallery(adId, startIdx) {
+      const ad = state.ads[adId];
+      if (!ad || !ad.photos || !ad.photos.length) return;
+      openZoomGallery(ad.photos.map(src => ({ src, caption: ad.title })), startIdx);
+    }
+
+    async function shareAdLink(adId) {
+      if (!adId) return;
+      const ad = state.ads[adId];
+      const url = buildShareUrl({ ad: adId });
+      await shareOrCopyLink({
+        title: ad ? `${ad.title} — Game.lk` : 'Game.lk Account Listing',
+        text: ad ? `Check out this ${getGameMeta(ad.game).name} account for ${formatLKR(ad.price)} on Game.lk.` : 'Check out this gaming account on Game.lk.',
+        url,
+        successMsg: 'Ad link copied to clipboard!'
+      });
+    }
+
+    async function shareSellerProfile(sellerUid) {
+      if (!sellerUid) {
+        showToast('Sign in to share your seller profile.', 'error');
+        return;
+      }
+      const url = buildShareUrl({ seller: sellerUid });
+      const name = getUserDisplayName(sellerUid);
+      await shareOrCopyLink({
+        title: `${name} — Seller Profile on Game.lk`,
+        text: `View ${name}'s active gaming accounts, star ratings, and sold proofs on Game.lk.`,
+        url,
+        successMsg: 'Seller profile link copied to clipboard!'
+      });
+    }
+
+    function openEditListingModal(adId) {
+      const ad = state.ads[adId];
+      if (!ad) return;
+      document.getElementById('editAdId').value = adId;
+      document.getElementById('editAdTitle').value = ad.title || '';
+      document.getElementById('editAdPrice').value = ad.price || '';
+      document.getElementById('editAdLogin').value = ad.loginType || 'Google / Gmail';
+      document.getElementById('editAdDescription').value = ad.description || '';
+      document.getElementById('editListingModal').classList.remove('hidden');
+    }
+
+    async function handleSaveEditListing(e) {
+      e.preventDefault();
+      if (isCurrentUserBanned()) { showToast(`Blocked: ${getCurrentUserBanReason()}`, 'error'); return; }
+      const adId = document.getElementById('editAdId').value;
+      const ad = state.ads[adId];
+      if (!ad) return;
+
+      const title = document.getElementById('editAdTitle').value.trim();
+      const description = document.getElementById('editAdDescription').value.trim();
+      const blocked = containsOffPlatformOrBlocked(title + ' ' + description);
+      if (blocked) { showToast(blocked, 'error'); return; }
+
+      const newPrice = Number(document.getElementById('editAdPrice').value);
+      const updates = {
+        title,
+        price: newPrice,
+        loginType: document.getElementById('editAdLogin').value,
+        description,
+        updatedAt: Date.now()
+      };
+      if (newPrice < Number(ad.price)) {
+        updates.previousPrice = Number(ad.price);
+      }
+
+      try {
+        await db.ref(`ads/${adId}`).update(updates);
+        closeModal('editListingModal');
+        showToast('Listing updated', 'success');
+      } catch (err) { handleDbError('editAd', err); }
+    }
+
+    function openSellerProfile(uid) {
+      if (!uid) return;
+      const u = state.users[uid] || {};
+      const name = getUserDisplayName(uid);
+      const rating = getUserRatingStats(uid);
+      const isSelf = state.user && state.user.uid === uid;
+      const sellerAds = Object.entries(state.ads).filter(([, a]) => a && a.sellerUid === uid && (a.status || 'active') === 'active' && !isAdExpired30Days(a));
+      const proofs = Object.values(u.soldProofs || {}).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      const ratings = Object.values(u.ratings || {}).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      const prefGames = Array.isArray(u.preferredGames) ? u.preferredGames : [];
+
+      window._currentSellerProofs = proofs.map(p => ({ src: p.image, caption: `Sold Proof • ${formatTime(p.createdAt)}` }));
+
+      document.getElementById('sellerProfileContent').innerHTML = `
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            ${renderAvatarHtml(u.photoURL, name, 'w-12 h-12', 'rounded-2xl')}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 font-display font-extrabold text-base">
+                <span class="truncate">${escapeHtml(name)}</span>
+                ${getVerifiedBadgeHtml(uid)}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap mt-0.5 text-xs text-slate-500">
+                <span>${rating.count ? `${rating.avg} / 5 (${rating.count} rating${rating.count === 1 ? '' : 's'})` : 'No ratings yet'}</span>
+                ${getResponseTimeBadgeHtml(uid)}
+              </div>
+            </div>
+          </div>
+          <button onclick="closeModal('sellerProfileModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body-scroll p-5 space-y-5">
+          ${u.bio ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 break-anywhere">${escapeHtml(u.bio)}</p>` : ''}
+
+          ${prefGames.length ? `
+            <div class="flex flex-wrap gap-1.5">
+              ${prefGames.map(gid => `<span class="px-2.5 py-1 rounded-lg bg-brand-500/12 text-brand-500 text-[11px] font-bold">${escapeHtml(getGameMeta(gid).name)}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="shareSellerProfile('${escapeHtml(uid)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Share Profile Link</button>
+            ${!isSelf ? `<button onclick="closeModal('sellerProfileModal'); openReportSellerModal('${escapeHtml(uid)}', '')" class="py-2.5 px-4 rounded-xl bg-red-600/12 text-red-500 hover:bg-red-600 hover:text-white text-xs font-bold transition-colors">Report Seller</button>` : ''}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Active Listings (${sellerAds.length})</h4>
+            <div class="space-y-2">
+              ${sellerAds.length ? sellerAds.map(([adId, ad]) => `
+                <button onclick="closeModal('sellerProfileModal'); openAdDetail('${escapeHtml(adId)}')" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-900 hover:border-brand-500 border border-transparent flex items-center justify-between gap-3 text-left">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(ad.title)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(getGameMeta(ad.game).name)} • ${escapeHtml(ad.loginType || '')}</div>
+                  </div>
+                  <span class="font-display font-extrabold text-xs text-brand-500 shrink-0">${formatLKR(ad.price)}</span>
+                </button>
+              `).join('') : `<p class="text-xs text-slate-500">No active listings right now.</p>`}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sold Account Proofs (${proofs.length})</h4>
+            ${proofs.length ? `
+              <div class="grid grid-cols-3 gap-2">
+                ${proofs.map((p, idx) => `<img src="${p.image}" onclick="openZoomGallery(window._currentSellerProofs, ${idx})" class="h-24 w-full object-cover rounded-xl cursor-zoom-in border border-slate-200 dark:border-slate-800" alt="Sold proof" />`).join('')}
+              </div>
+            ` : `<p class="text-xs text-slate-500">No sold proofs uploaded yet.</p>`}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Buyer Reviews (${ratings.length})</h4>
+            <div class="space-y-2">
+              ${ratings.length ? ratings.map(r => `
+                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold">${escapeHtml(r.buyerName || 'Buyer')}</span>
+                    <span class="inline-flex items-center gap-0.5 text-amber-500 font-bold">${getStarSvg(true, 'w-3.5 h-3.5')} ${Number(r.stars || 0)}/5</span>
+                  </div>
+                  ${r.review ? `<p class="text-slate-600 dark:text-slate-300 break-anywhere">${escapeHtml(r.review)}</p>` : ''}
+                </div>
+              `).join('') : `<p class="text-xs text-slate-500">No reviews yet.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('sellerProfileModal').classList.remove('hidden');
+    }
+
+    function tryHandleInitialUrlParams() {
+      if (state.urlParamHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      const adId = params.get('ad');
+      const sellerUid = params.get('seller');
+      if (adId) {
+        if (!state.initialAdsLoaded) return;
+        if (state.ads[adId]) {
+          state.urlParamHandled = true;
+          openAdDetail(adId);
+        }
+      } else if (sellerUid) {
+        if (Object.keys(state.users).length > 0 || state.initialAdsLoaded) {
+          state.urlParamHandled = true;
+          openSellerProfile(sellerUid);
+        }
+      }
+    }
+
+    /* =========================================================================
+       13. POST AD & SELLER DASHBOARD (30-DAY AUTO-PAUSE & SOLD PROOFS)
+    ========================================================================= */
+    function renderPostTab() {
+      const signedIn = !!state.user;
+      document.getElementById('postSignInGate').classList.toggle('hidden', signedIn);
+      document.getElementById('postAdForm').classList.toggle('hidden', !signedIn);
+      if (!signedIn) return;
+
+      document.getElementById('postGameSelector').innerHTML = GAMES.filter(g => g.id !== 'all').map(g => {
+        const active = state.postGame === g.id;
+        return `
+          <button type="button" onclick="state.postGame='${g.id}'; renderPostTab();" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${
+            active ? 'bg-brand-600 border-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+          }">${g.name}</button>
+        `;
+      }).join('');
+
+      renderPostPhotoPreviews();
+    }
+
+    function renderPostPhotoPreviews() {
+      document.getElementById('postPhotoCount').textContent = `${state.postPhotos.length} / 20`;
+      document.getElementById('postPhotoPreviewGrid').innerHTML = state.postPhotos.map((src, idx) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <img src="${src}" class="w-full h-full object-cover" alt="Preview ${idx + 1}" />
+          <button type="button" onclick="removePostPhoto(${idx})" aria-label="Remove photo" class="absolute top-1 right-1 w-6 h-6 rounded-lg bg-black/70 text-white flex items-center justify-center text-xs font-bold">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function handlePostPhotoSelect(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+
+      const remaining = 20 - state.postPhotos.length;
+      if (remaining <= 0) {
+        showToast('Maximum 20 photos allowed per listing.', 'error');
+        return;
+      }
+
+      const toProcess = files.slice(0, remaining);
+      for (const file of toProcess) {
+        try {
+          const compressed = await compressImageFile(file, 1200, 0.78);
+          state.postPhotos.push(compressed);
+        } catch (err) {
+          showToast(err.message || 'Skipped invalid image file.', 'error');
+        }
+      }
+      renderPostPhotoPreviews();
+    }
+
+    function removePostPhoto(idx) {
+      state.postPhotos.splice(idx, 1);
+      renderPostPhotoPreviews();
+    }
+
+    async function handlePostAd(e) {
+      e.preventDefault();
+      if (!state.user) { signInWithGoogle(); return; }
+      if (isCurrentUserBanned()) { showToast(`Posting blocked: ${getCurrentUserBanReason()}`, 'error'); return; }
+
+      const title = document.getElementById('adTitle').value.trim();
+      const price = Number(document.getElementById('adPrice').value);
+      const loginType = document.getElementById('adLogin').value;
+      const description = document.getElementById('adDescription').value.trim();
+
+      const blocked = containsOffPlatformOrBlocked(title + ' ' + description);
+      if (blocked) { showToast(blocked, 'error'); return; }
+
+      const btn = document.getElementById('postAdSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
+
+      const requireApproval = !!state.settings?.requireAdApproval;
+      const now = Date.now();
+      try {
+        await db.ref('ads').push({
+          game: state.postGame,
+          title,
+          price,
+          loginType,
+          description,
+          photos: state.postPhotos,
+          sellerUid: state.user.uid,
+          sellerName: getUserDisplayName(state.user.uid),
+          status: requireApproval ? 'pending' : 'active',
+          views: 0,
+          createdAt: now,
+          updatedAt: now
+        });
+
+        document.getElementById('postAdForm').reset();
+        state.postPhotos = [];
+        renderPostPhotoPreviews();
+        showToast(requireApproval ? 'Listing submitted for Admin approval.' : 'Account listed successfully!', 'success');
+        setAppMode('seller');
+        switchTab('dashboard');
+      } catch (err) {
+        handleDbError('postAd', err);
+        showToast('Failed to publish listing.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Account Listing';
+      }
+    }
+
+    function renderDashboard() {
+      const signedIn = !!state.user;
+      document.getElementById('dashboardSignInGate').classList.toggle('hidden', signedIn);
+      document.getElementById('dashboardContent').classList.toggle('hidden', !signedIn);
+      if (!signedIn) return;
+
+      const uid = state.user.uid;
+      const myAds = Object.entries(state.ads).filter(([, a]) => a && a.sellerUid === uid);
+      const statuses = [
+        { id: 'active', label: 'Active' },
+        { id: 'pending', label: 'Pending' },
+        { id: 'paused', label: 'Paused' },
+        { id: 'sold', label: 'Sold' }
+      ];
+
+      document.getElementById('dashboardFilterPills').innerHTML = statuses.map(st => {
+        const count = myAds.filter(([, a]) => (a.status || 'active') === st.id).length;
+        const active = state.filters.dashboardStatus === st.id;
+        return `
+          <button onclick="state.filters.dashboardStatus='${st.id}'; renderDashboard();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${
+            active ? 'bg-brand-600 border-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+          }">${st.label} (${count})</button>
+        `;
+      }).join('');
+
+      const filtered = myAds
+        .filter(([, a]) => (a.status || 'active') === state.filters.dashboardStatus)
+        .sort(([, a], [, b]) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+
+      const grid = document.getElementById('dashboardAdsGrid');
+      grid.innerHTML = filtered.length ? filtered.map(([adId, ad]) => {
+        const meta = getGameMeta(ad.game);
+        const thumb = ad.photos && ad.photos[0];
+        const status = ad.status || 'active';
+        const autoPaused = status === 'paused' && ad.autoPausedReason === '30_days_inactive';
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="listing-thumb relative bg-slate-900 cursor-pointer shrink-0" onclick="openAdDetail('${escapeHtml(adId)}')">
+              ${thumb
+                ? `<img src="${thumb}" class="w-full h-full object-cover" />`
+                : `<div class="w-full h-full flex items-center justify-center text-xs font-bold text-slate-400">${escapeHtml(meta.name)}</div>`
+              }
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold uppercase">${escapeHtml(status)}</span>
+              ${autoPaused ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">Auto-Paused (30d+)</span>` : ''}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                  <span>${escapeHtml(meta.name)}</span>
+                  <span>${Number(ad.views || 0)} views</span>
+                </div>
+                <h3 class="font-display font-bold text-sm line-clamp-2 break-anywhere">${escapeHtml(ad.title)}</h3>
+                <div class="font-display font-extrabold text-sm text-brand-500 mt-1.5">${formatLKR(ad.price)}</div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                ${autoPaused
+                  ? `<button onclick="renewOldAd('${escapeHtml(adId)}')" class="col-span-2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Renew &amp; Resume</button>`
+                  : `<button onclick="openEditListingModal('${escapeHtml(adId)}')" class="py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-[11px] font-bold">Edit</button>
+                     <button onclick="toggleAdPause('${escapeHtml(adId)}')" class="py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-[11px] font-bold">${status === 'paused' ? 'Resume' : 'Pause'}</button>`
+                }
+                ${status !== 'sold' ? `<button onclick="markAdSold('${escapeHtml(adId)}')" class="py-1.5 px-2 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Mark Sold</button>` : ''}
+                <button onclick="confirmDeleteMyAd('${escapeHtml(adId)}')" class="py-1.5 px-2 rounded-xl bg-red-600/12 text-red-600 dark:text-red-400 text-[11px] font-bold ${status === 'sold' ? 'col-span-2' : ''}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-500">No ${state.filters.dashboardStatus} listings found.</div>`;
+
+      const u = state.users[uid] || {};
+      const proofs = Object.entries(u.soldProofs || {}).sort(([, a], [, b]) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      window._myDashboardProofs = proofs.map(([, p]) => ({ src: p.image, caption: `Sold Proof • ${formatTime(p.createdAt)}` }));
+
+      document.getElementById('dashboardProofsGrid').innerHTML = proofs.length ? proofs.map(([key, p], idx) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <img src="${p.image}" onclick="openZoomGallery(window._myDashboardProofs, ${idx})" class="w-full h-full object-cover cursor-zoom-in" alt="Sold proof" />
+          <button onclick="deleteSoldProof('${escapeHtml(key)}')" aria-label="Delete proof" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-black/75 text-white flex items-center justify-center text-xs font-bold">×</button>
+        </div>
+      `).join('') : `<p class="col-span-full text-xs text-slate-500">No sold proofs uploaded yet.</p>`;
+    }
+
+    async function toggleAdPause(adId) {
+      const ad = state.ads[adId];
+      if (!ad) return;
+      const next = (ad.status || 'active') === 'paused' ? 'active' : 'paused';
+      try {
+        await db.ref(`ads/${adId}`).update({ status: next, autoPausedReason: null, updatedAt: Date.now() });
+        showToast(next === 'active' ? 'Listing resumed' : 'Listing paused', 'info');
+      } catch (e) { handleDbError('togglePause', e); }
+    }
+
+    async function renewOldAd(adId) {
+      try {
+        await db.ref(`ads/${adId}`).update({ status: 'active', autoPausedReason: null, updatedAt: Date.now() });
+        showToast('Listing renewed and active again!', 'success');
+      } catch (e) { handleDbError('renewAd', e); }
+    }
+
+    async function markAdSold(adId) {
+      try {
+        await db.ref(`ads/${adId}`).update({ status: 'sold', updatedAt: Date.now() });
+        showToast('Listing marked as Sold', 'success');
+      } catch (e) { handleDbError('markSoldAd', e); }
+    }
+
+    function confirmDeleteMyAd(adId) {
+      openConfirmDialog('Delete Listing', 'Permanently delete this gaming account listing?', async () => {
+        try {
+          await db.ref(`ads/${adId}`).remove();
+          showToast('Listing deleted', 'info');
+        } catch (e) { handleDbError('deleteMyAd', e); }
+      });
+    }
+
+    async function handleUploadSoldProof(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || !state.user) return;
+      try {
+        const compressed = await compressImageFile(file, 1080, 0.78);
+        await db.ref(`users/${state.user.uid}/soldProofs`).push({
+          image: compressed,
+          createdAt: Date.now()
+        });
+        showToast('Sold proof uploaded!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to upload proof.', 'error');
+      }
+    }
+
+    async function deleteSoldProof(key) {
+      if (!state.user) return;
+      try {
+        await db.ref(`users/${state.user.uid}/soldProofs/${key}`).remove();
+        showToast('Proof removed', 'info');
+      } catch (e) { handleDbError('deleteProof', e); }
+    }
+
+    /* =========================================================================
+       14. IN-APP CHAT, CHAT SEARCH, IN-CHAT PHOTO SHARING, OFFERS & RATINGS
+    ========================================================================= */
+    function initiateChatForAd(adId) {
+      if (!state.user) { showToast('Sign in with Google to chat with sellers.', 'error'); signInWithGoogle(); return; }
+      if (isCurrentUserBanned()) { showToast(`Chat disabled: ${getCurrentUserBanReason()}`, 'error'); return; }
+      const ad = state.ads[adId];
+      if (!ad) return;
+      if (ad.sellerUid === state.user.uid) { showToast('This is your own listing.', 'info'); return; }
+
+      if (localStorage.getItem('glk_safety_ack') !== 'true') {
+        state.pendingChatAdId = adId;
+        document.getElementById('safetyChecklistModal').classList.remove('hidden');
+        return;
+      }
+      startOrOpenChat(adId);
+    }
+
+    function confirmSafetyChecklist() {
+      localStorage.setItem('glk_safety_ack', 'true');
+      closeModal('safetyChecklistModal');
+      if (state.pendingChatAdId) {
+        startOrOpenChat(state.pendingChatAdId);
+        state.pendingChatAdId = null;
+      }
+    }
+
+    async function startOrOpenChat(adId) {
+      const ad = state.ads[adId];
+      if (!ad || !state.user) return;
+      const chatId = `${adId}_${state.user.uid}`;
+      try {
+        const snap = await db.ref(`chats/${chatId}`).once('value');
+        if (!snap.exists()) {
+          await db.ref(`chats/${chatId}`).set({
+            adId,
+            adTitle: ad.title,
+            adPrice: ad.price,
+            buyerUid: state.user.uid,
+            sellerUid: ad.sellerUid,
+            createdAt: Date.now(),
+            lastMessageAt: Date.now(),
+            lastMessage: 'Chat started'
+          });
+        }
+        closeModal('adDetailModal');
+        switchTab('chats');
+        openChatThread(chatId);
+      } catch (err) {
+        handleDbError('startChat', err);
+        showToast('Unable to open chat.', 'error');
+      }
+    }
+
+    function onChatSearch(val) {
+      state.filters.chatSearch = val;
+      document.getElementById('chatSearchInput').value = val;
+      document.getElementById('clearChatSearchBtn').classList.toggle('hidden', !val);
+      renderChats();
+    }
+
+    function isUserBlocked(otherUid) {
+      if (!state.user) return false;
+      const myBlocked = (state.users[state.user.uid] && state.users[state.user.uid].blockedUsers) || {};
+      const theirBlocked = (state.users[otherUid] && state.users[otherUid].blockedUsers) || {};
+      return !!(myBlocked[otherUid] || theirBlocked[state.user.uid]);
+    }
+
+    function renderChats() {
+      const signedIn = !!state.user;
+      document.getElementById('chatsSignInGate').classList.toggle('hidden', signedIn);
+      document.getElementById('chatsWorkspace').classList.toggle('hidden', !signedIn);
+      if (!signedIn) return;
+
+      const uid = state.user.uid;
+      let myChats = Object.entries(state.chats).filter(([, c]) => c && (c.buyerUid === uid || c.sellerUid === uid));
+      myChats.sort(([, a], [, b]) => Number(b.lastMessageAt || b.createdAt || 0) - Number(a.lastMessageAt || a.createdAt || 0));
+
+      const q = state.filters.chatSearch.trim().toLowerCase();
+      if (q) {
+        myChats = myChats.filter(([, c]) => {
+          const otherUid = c.buyerUid === uid ? c.sellerUid : c.buyerUid;
+          const hay = [c.adTitle, getUserDisplayName(otherUid), c.lastMessage].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      document.getElementById('chatsTotalLabel').textContent = `${myChats.length} chat${myChats.length === 1 ? '' : 's'}`;
+      document.getElementById('chatListRows').innerHTML = myChats.length
+        ? myChats.map(([chatId, c]) => {
+            const otherUid = c.buyerUid === uid ? c.sellerUid : c.buyerUid;
+            const otherName = getUserDisplayName(otherUid);
+            const otherPhoto = state.users[otherUid] && state.users[otherUid].photoURL;
+            const lastRead = Number((c.lastRead && c.lastRead[uid]) || 0);
+            const unread = Object.values(c.messages || {}).filter(m => m.senderUid !== uid && Number(m.timestamp || 0) > lastRead).length;
+            const active = state.activeChatId === chatId;
+            return `
+              <button onclick="openChatThread('${escapeHtml(chatId)}')" class="w-full p-3.5 text-left flex items-center gap-3 transition-colors ${active ? 'bg-brand-500/12' : 'hover:bg-slate-100/80 dark:hover:bg-slate-900/60'}">
+                ${renderAvatarHtml(otherPhoto, otherName, 'w-10 h-10', 'rounded-xl')}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-display font-bold text-xs truncate">${escapeHtml(otherName)}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${formatTime(c.lastMessageAt)}</span>
+                  </div>
+                  <div class="text-[11px] font-semibold text-brand-500 truncate">${escapeHtml(c.adTitle || 'Account')}</div>
+                  <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(c.lastMessage || '')}</span>
+                    ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold shrink-0">${unread}</span>` : ''}
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('')
+        : `<div class="p-8 text-center text-xs text-slate-500">${q ? 'No matching conversations.' : 'No chats yet.'}</div>`;
+
+      renderActiveChatPane();
+    }
+
+    function openChatThread(chatId) {
+      state.activeChatId = chatId;
+      document.body.classList.add('in-active-chat');
+      document.getElementById('chatListPane').classList.add('hidden', 'md:flex');
+      document.getElementById('chatThreadPane').classList.remove('hidden');
+      document.getElementById('chatThreadPane').classList.add('flex');
+      markChatRead(chatId);
+      renderChats();
+    }
+
+    function closeMobileChatThread() {
+      state.activeChatId = null;
+      document.body.classList.remove('in-active-chat');
+      document.getElementById('chatListPane').classList.remove('hidden');
+      document.getElementById('chatThreadPane').classList.add('hidden');
+      document.getElementById('chatThreadPane').classList.remove('flex');
+      renderChats();
+    }
+
+    function markChatRead(chatId) {
+      if (!state.user || !chatId) return;
+      db.ref(`chats/${chatId}/lastRead/${state.user.uid}`).set(Date.now()).catch(() => {});
+    }
+
+    function renderActiveChatPane() {
+      const chat = state.activeChatId && state.chats[state.activeChatId];
+      document.getElementById('chatEmptyState').classList.toggle('hidden', !!chat);
+      document.getElementById('chatActiveWrap').classList.toggle('hidden', !chat);
+      if (!chat || !state.user) return;
+
+      const uid = state.user.uid;
+      const isSeller = chat.sellerUid === uid;
+      const otherUid = isSeller ? chat.buyerUid : chat.sellerUid;
+      const otherUser = state.users[otherUid] || {};
+      const otherOnline = otherUser.online && otherUser.showOnline !== false;
+      const otherLastRead = Number((chat.lastRead && chat.lastRead[otherUid]) || 0);
+
+      document.getElementById('chatActiveHeader').innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="closeMobileChatThread()" aria-label="Back to chats" class="md:hidden p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="min-w-0 cursor-pointer" onclick="openSellerProfile('${escapeHtml(otherUid)}')">
+            <div class="flex items-center gap-1.5 font-display font-bold text-sm">
+              <span class="truncate">${escapeHtml(getUserDisplayName(otherUid))}</span>
+              ${getVerifiedBadgeHtml(otherUid)}
+              ${otherOnline ? `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Online"></span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(chat.adTitle || '')}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openReportSellerModal('${escapeHtml(otherUid)}', '${escapeHtml(state.activeChatId)}')" class="px-2.5 py-1.5 rounded-xl bg-red-600/12 text-red-500 text-[11px] font-bold">Report</button>
+          <button onclick="toggleBlockUserInChat('${escapeHtml(otherUid)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-[11px] font-bold">${isUserBlocked(otherUid) ? 'Unblock' : 'Block'}</button>
+        </div>
+      `;
+
+      const dealStrip = document.getElementById('chatDealStrip');
+      if (isSeller && !chat.soldToBuyer) {
+        dealStrip.classList.remove('hidden');
+        dealStrip.innerHTML = `<span class="font-semibold">Completed this deal?</span><button onclick="markChatSoldToBuyer('${escapeHtml(state.activeChatId)}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold shrink-0">Mark Sold to Buyer</button>`;
+      } else if (!isSeller && chat.soldToBuyer && !chat.buyerRated) {
+        dealStrip.classList.remove('hidden');
+        dealStrip.innerHTML = `<span class="font-semibold text-emerald-600 dark:text-emerald-400">Seller marked this account sold to you.</span><button onclick="openRateSellerModal('${escapeHtml(chat.sellerUid)}', '${escapeHtml(chat.adId)}', '${escapeHtml(state.activeChatId)}')" class="px-3 py-1 rounded-lg bg-brand-600 text-white font-bold shrink-0">Confirm &amp; Rate</button>`;
+      } else {
+        dealStrip.classList.add('hidden');
+      }
+
+      document.getElementById('chatOfferBtn').classList.toggle('hidden', isSeller);
+      const qrEl = document.getElementById('sellerQuickReplies');
+      if (isSeller) {
+        qrEl.classList.remove('hidden');
+        qrEl.innerHTML = QUICK_REPLIES.map(t => `<button type="button" onclick="sendQuickReply('${escapeHtml(t)}')" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-[11px] font-semibold whitespace-nowrap hover:bg-brand-600 hover:text-white transition-colors">${escapeHtml(t)}</button>`).join('');
+      } else {
+        qrEl.classList.add('hidden');
+      }
+
+      const otherTyping = chat.typing && chat.typing[otherUid] && (Date.now() - Number(chat.typing[otherUid]) < 4500);
+      document.getElementById('chatTypingIndicator').classList.toggle('hidden', !otherTyping);
+
+      const msgs = Object.entries(chat.messages || {}).map(([id, m]) => ({ id, ...m })).sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
+      const area = document.getElementById('chatMessagesArea');
+      area.innerHTML = msgs.map(m => {
+        const mine = m.senderUid === uid;
+        const seen = mine && Number(m.timestamp || 0) <= otherLastRead;
+        const checkSvg = mine
+          ? (seen
+              ? `<svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7M9 13l4 4L23 7"/></svg>`
+              : `<svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`)
+          : '';
+
+        let bodyHtml = '';
+        if (m.type === 'offer') {
+          const st = m.offerStatus || 'pending';
+          bodyHtml = `
+            <div class="space-y-2 min-w-[180px]">
+              <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Price Offer</div>
+              <div class="font-display font-extrabold text-base">${formatLKR(m.offerAmount)}</div>
+              ${st === 'pending' && isSeller
+                ? `<div class="flex gap-1.5 pt-1">
+                     <button onclick="respondToOffer('${escapeHtml(state.activeChatId)}', '${escapeHtml(m.id)}', 'accepted')" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Accept</button>
+                     <button onclick="respondToOffer('${escapeHtml(state.activeChatId)}', '${escapeHtml(m.id)}', 'declined')" class="flex-1 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold">Decline</button>
+                   </div>`
+                : `<div class="text-[11px] font-bold uppercase ${st === 'accepted' ? 'text-emerald-300' : st === 'declined' ? 'text-red-300' : 'opacity-75'}">${escapeHtml(st)}</div>`
+              }
+            </div>
+          `;
+        } else if (m.image) {
+          bodyHtml = `<img src="${m.image}" onclick="openZoomGallery([{ src: this.src, caption: 'Shared in chat • ${escapeHtml(formatTime(m.timestamp))}' }], 0)" class="max-h-56 rounded-xl cursor-zoom-in object-cover" alt="Shared screenshot" />`;
+        } else {
+          bodyHtml = `<div class="text-xs sm:text-sm break-anywhere leading-relaxed">${escapeHtml(m.text || '')}</div>`;
+        }
+
+        return `
+          <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 ${mine ? 'bg-brand-600 text-white rounded-br-md' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-bl-md'}">
+              ${bodyHtml}
+              <div class="flex items-center justify-end gap-1 mt-1 text-[10px] ${mine ? 'text-white/70' : 'text-slate-400'}">
+                <span>${formatTime(m.timestamp)}</span>
+                ${checkSvg}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      area.scrollTop = area.scrollHeight;
+      markChatRead(state.activeChatId);
+    }
+
+    function checkChatSendGuards() {
+      if (!state.user || !state.activeChatId) return false;
+      if (isCurrentUserBanned()) { showToast(`Chat blocked: ${getCurrentUserBanReason()}`, 'error'); return false; }
+      const chat = state.chats[state.activeChatId];
+      const otherUid = chat.buyerUid === state.user.uid ? chat.sellerUid : chat.buyerUid;
+      if (isUserBlocked(otherUid)) { showToast('Messaging is blocked between you and this user.', 'error'); return false; }
+      if (Date.now() - state.lastChatSentAt < CHAT_RATE_LIMIT_MS) {
+        showToast('Please wait 2 seconds between messages.', 'info');
+        return false;
+      }
+      return true;
+    }
+
+    async function pushChatPayload(payload, previewText) {
+      const chatId = state.activeChatId;
+      const now = Date.now();
+      state.lastChatSentAt = now;
+      try {
+        await db.ref(`chats/${chatId}/messages`).push({
+          ...payload,
+          senderUid: state.user.uid,
+          senderName: getUserDisplayName(state.user.uid),
+          timestamp: now
+        });
+        await db.ref(`chats/${chatId}`).update({
+          lastMessage: previewText,
+          lastMessageAt: now
+        });
+        db.ref(`chats/${chatId}/typing/${state.user.uid}`).remove().catch(() => {});
+      } catch (err) {
+        handleDbError('sendChat', err);
+        showToast('Failed to send message.', 'error');
+      }
+    }
+
+    async function handleSendChatMessage(e) {
+      e.preventDefault();
+      if (!checkChatSendGuards()) return;
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const blocked = containsOffPlatformOrBlocked(text);
+      if (blocked) { showToast(blocked, 'error'); return; }
+
+      input.value = '';
+      await pushChatPayload({ text }, text);
+    }
+
+    async function sendQuickReply(text) {
+      if (!checkChatSendGuards()) return;
+      await pushChatPayload({ text }, text);
+    }
+
+    async function handleSendChatPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || !checkChatSendGuards()) return;
+
+      const strip = document.getElementById('chatPhotoUploadingStrip');
+      strip.classList.remove('hidden');
+      try {
+        const compressed = await compressImageFile(file, 1080, 0.72);
+        await pushChatPayload({ image: compressed }, 'Sent a photo');
+      } catch (err) {
+        showToast(err.message || 'Failed to send photo', 'error');
+      } finally {
+        strip.classList.add('hidden');
+      }
+    }
+
+    function handleChatTyping() {
+      if (!state.user || !state.activeChatId) return;
+      db.ref(`chats/${state.activeChatId}/typing/${state.user.uid}`).set(Date.now()).catch(() => {});
+      clearTimeout(state.typingTimer);
+      state.typingTimer = setTimeout(() => {
+        if (state.user && state.activeChatId) {
+          db.ref(`chats/${state.activeChatId}/typing/${state.user.uid}`).remove().catch(() => {});
+        }
+      }, 3000);
+    }
+
+    function openOfferModal() {
+      document.getElementById('offerAmountInput').value = '';
+      document.getElementById('offerModal').classList.remove('hidden');
+    }
+
+    async function handleSendOffer(e) {
+      e.preventDefault();
+      if (!checkChatSendGuards()) return;
+      const amt = Number(document.getElementById('offerAmountInput').value);
+      if (amt < 100) return;
+      closeModal('offerModal');
+      await pushChatPayload({ type: 'offer', offerAmount: amt, offerStatus: 'pending' }, `Offer: ${formatLKR(amt)}`);
+    }
+
+    async function respondToOffer(chatId, msgId, status) {
+      try {
+        await db.ref(`chats/${chatId}/messages/${msgId}/offerStatus`).set(status);
+        showToast(`Offer ${status}`, 'success');
+      } catch (e) { handleDbError('respondOffer', e); }
+    }
+
+    async function markChatSoldToBuyer(chatId) {
+      try {
+        await db.ref(`chats/${chatId}`).update({ soldToBuyer: true });
+        showToast('Marked sold! Buyer can now rate you.', 'success');
+      } catch (e) { handleDbError('markSold', e); }
+    }
+
+    function openRateSellerModal(sellerUid, adId, chatId) {
+      state.ratingTarget = { sellerUid, adId, chatId };
+      state.ratingStars = 5;
+      document.getElementById('rateReviewInput').value = '';
+      renderStarPicker();
+      document.getElementById('rateSellerModal').classList.remove('hidden');
+    }
+
+    function renderStarPicker() {
+      document.getElementById('starPickerRow').innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" onclick="state.ratingStars=${n}; renderStarPicker();" class="p-1 transition-transform hover:scale-110">
+          ${getStarSvg(n <= state.ratingStars, 'w-8 h-8')}
+        </button>
+      `).join('');
+    }
+
+    async function submitSellerRating() {
+      if (!state.user || !state.ratingTarget) return;
+      const { sellerUid, adId, chatId } = state.ratingTarget;
+      try {
+        await db.ref(`users/${sellerUid}/ratings/${adId}_${state.user.uid}`).set({
+          stars: state.ratingStars,
+          review: document.getElementById('rateReviewInput').value.trim(),
+          buyerUid: state.user.uid,
+          buyerName: getUserDisplayName(state.user.uid),
+          createdAt: Date.now()
+        });
+        await db.ref(`chats/${chatId}`).update({ buyerRated: true });
+        closeModal('rateSellerModal');
+        showToast('Thank you for rating this seller!', 'success');
+      } catch (e) { handleDbError('submitRating', e); }
+    }
+
+    function openReportSellerModal(reportedUid, chatId) {
+      if (!state.user) { showToast('Sign in to report a seller.', 'error'); return; }
+      state.reportTarget = { reportedUid, chatId };
+      document.getElementById('reportReasonSelect').value = '';
+      document.getElementById('reportDetailsInput').value = '';
+      document.getElementById('reportSellerModal').classList.remove('hidden');
+    }
+
+    async function handleSubmitReport(e) {
+      e.preventDefault();
+      if (!state.user || !state.reportTarget) return;
+      try {
+        await db.ref('reports').push({
+          reportedUid: state.reportTarget.reportedUid,
+          reportedName: getUserDisplayName(state.reportTarget.reportedUid),
+          reporterUid: state.user.uid,
+          reporterName: getUserDisplayName(state.user.uid),
+          chatId: state.reportTarget.chatId || '',
+          reason: document.getElementById('reportReasonSelect').value,
+          details: document.getElementById('reportDetailsInput').value.trim(),
+          status: 'open',
+          createdAt: Date.now()
+        });
+        closeModal('reportSellerModal');
+        showToast('Report submitted to Game.lk moderators.', 'success');
+      } catch (err) { handleDbError('submitReport', err); }
+    }
+
+    async function toggleBlockUserInChat(otherUid) {
+      if (!state.user) return;
+      const myBlocked = (state.users[state.user.uid] && state.users[state.user.uid].blockedUsers) || {};
+      const currentlyBlocked = !!myBlocked[otherUid];
+      try {
+        if (currentlyBlocked) {
+          await db.ref(`users/${state.user.uid}/blockedUsers/${otherUid}`).remove();
+          showToast('User unblocked', 'info');
+        } else {
+          await db.ref(`users/${state.user.uid}/blockedUsers/${otherUid}`).set(true);
+          showToast('User blocked', 'error');
+        }
+      } catch (e) { handleDbError('blockUser', e); }
+    }
+
+    /* =========================================================================
+       15. AUTH-AWARE ENGLISH SETTINGS
+    ========================================================================= */
+    function renderSettings() {
+      const signedIn = !!state.user;
+      document.getElementById('settingsDarkToggle').checked = state.theme === 'dark';
+      document.getElementById('settingsChimeToggle').checked = state.prefs.chime;
+      document.getElementById('settingsBrowserNotifToggle').checked = state.prefs.browserNotif;
+
+      document.getElementById('settingsProfileCard').classList.toggle('hidden', !signedIn);
+      document.getElementById('settingsPrivacyCard').classList.toggle('hidden', !signedIn);
+      document.getElementById('settingsShareProfileBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('settingsDeleteListingsBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('settingsSignInBtn').classList.toggle('hidden', signedIn);
+      document.getElementById('settingsSignOutBtn').classList.toggle('hidden', !signedIn);
+
+      if (!signedIn) return;
+      const u = state.users[state.user.uid] || {};
+      const name = u.displayName || state.user.displayName || 'Game.lk User';
+      document.getElementById('settingsAvatarMount').innerHTML = renderAvatarHtml(state.user.photoURL, name, 'w-12 h-12', 'rounded-2xl');
+      document.getElementById('settingsEmailDisplay').textContent = state.user.email || '';
+      document.getElementById('settingsDisplayName').value = name;
+      document.getElementById('settingsBio').value = u.bio || '';
+      document.getElementById('settingsOnlineToggle').checked = u.showOnline !== false;
+
+      const prefGames = Array.isArray(u.preferredGames) ? u.preferredGames : [];
+      document.getElementById('settingsPreferredGames').innerHTML = GAMES.filter(g => g.id !== 'all').map(g => {
+        const sel = prefGames.includes(g.id);
+        return `<button type="button" onclick="togglePreferredGame('${g.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${sel ? 'bg-brand-600 border-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">${g.name}</button>`;
+      }).join('');
+
+      const blocked = Object.keys(u.blockedUsers || {});
+      document.getElementById('settingsBlockedList').innerHTML = blocked.length
+        ? blocked.map(bUid => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs">
+              <span class="font-bold">${escapeHtml(getUserDisplayName(bUid))}</span>
+              <button onclick="toggleBlockUserInChat('${escapeHtml(bUid)}')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white font-bold">Unblock</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500">No blocked users.</p>`;
+
+      const myReports = Object.values(state.reports).filter(r => r && r.reporterUid === state.user.uid);
+      document.getElementById('settingsReportsList').innerHTML = myReports.length
+        ? myReports.map(r => `
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs flex items-center justify-between gap-2">
+              <span class="truncate"><strong>${escapeHtml(r.reportedName || 'Seller')}</strong> — ${escapeHtml(r.reason)}</span>
+              <span class="uppercase text-[10px] font-bold text-brand-500 shrink-0">${escapeHtml(r.status || 'open')}</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500">No reports submitted.</p>`;
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      if (!state.user) return;
+      const displayName = document.getElementById('settingsDisplayName').value.trim();
+      const bio = document.getElementById('settingsBio').value.trim();
+      const blocked = containsOffPlatformOrBlocked(displayName + ' ' + bio);
+      if (blocked) { showToast(blocked, 'error'); return; }
+      try {
+        await db.ref(`users/${state.user.uid}`).update({ displayName, bio });
+        showToast('Profile saved', 'success');
+      } catch (err) { handleDbError('saveProfile', err); }
+    }
+
+    async function togglePreferredGame(gameId) {
+      if (!state.user) return;
+      const u = state.users[state.user.uid] || {};
+      const current = Array.isArray(u.preferredGames) ? [...u.preferredGames] : [];
+      const idx = current.indexOf(gameId);
+      if (idx >= 0) current.splice(idx, 1); else current.push(gameId);
+      try {
+        await db.ref(`users/${state.user.uid}/preferredGames`).set(current);
+      } catch (e) { handleDbError('prefGames', e); }
+    }
+
+    function updateLocalPref(key, val) {
+      state.prefs[key] = val;
+      localStorage.setItem('glk_pref_' + key, String(val));
+      showToast('Preference updated', 'info');
+    }
+
+    async function toggleBrowserNotifications(checked) {
+      if (checked && 'Notification' in window) {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          document.getElementById('settingsBrowserNotifToggle').checked = false;
+          showToast('Browser notification permission denied.', 'error');
+          return;
+        }
+      }
+      state.prefs.browserNotif = checked;
+      localStorage.setItem('glk_pref_bnotif', String(checked));
+      showToast(checked ? 'Browser notifications enabled' : 'Browser notifications disabled', 'info');
+    }
+
+    async function updateOnlineVisibility(checked) {
+      if (!state.user) return;
+      try {
+        await db.ref(`users/${state.user.uid}`).update({ showOnline: checked, online: checked });
+        showToast('Online visibility updated', 'info');
+      } catch (e) { handleDbError('onlineVis', e); }
+    }
+
+    function confirmClearWatchlist() {
+      openConfirmDialog('Clear Saved Watchlist', 'Remove all saved accounts from your Watchlist?', () => {
+        state.watchlist = [];
+        localStorage.removeItem('glk_watchlist');
+        renderAll();
+        showToast('Watchlist cleared', 'info');
+      });
+    }
+
+    function confirmDeleteAllMyListings() {
+      if (!state.user) return;
+      openConfirmDialog('Delete All My Listings', 'This will permanently delete all of your active, paused, and sold listings.', async () => {
+        for (const [id, ad] of Object.entries(state.ads)) {
+          if (ad && ad.sellerUid === state.user.uid) {
+            await db.ref(`ads/${id}`).remove().catch(() => {});
+          }
+        }
+        showToast('All your listings were deleted', 'info');
+      });
+    }
+
+    function openTermsModal() {
+      document.getElementById('termsModal').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       16. BOOTSTRAP
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      injectPwaManifest();
+      initZoomGalleryEvents();
+      initNetlifyBrandingCleaner();
+      renderHeaderAuth();
+      switchTab(state.mode === 'seller' ? 'dashboard' : 'market');
+      attachPublicListeners();
+    });
+  </script>
+</body>
+</html>
